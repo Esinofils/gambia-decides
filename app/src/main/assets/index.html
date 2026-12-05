@@ -2,245 +2,360 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c1c8c">
 <title>Gambia Decides 2026</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, exact newsroom results desk, quick to read on a phone.
+/* VOICE: calm, exact newsroom results desk, built for a phone.
    IDEA: the river ribbon; the country as a strip of regions either side of the Gambia River.
-   PICTURE: candidate bars first, then a schematic river map of regions.
-   COLOUR and TYPE: flag blue band, red accent, green support, white ground; Archivo wide + Inter.
-   LAYOUT: one column on phones, two above 900px; sticky status bar with refresh. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f1e);--card:light-dark(#f4f5f9,#141a30);--ink:light-dark(#0d1020,#eef0f8);--mute:light-dark(#5a6075,#9aa1bb);--line:light-dark(#dfe2ec,#252c48);--blue:#0c1c8c;--red:#ce1126;--green:#3a7728;--river:light-dark(#bcd3f5,#1d3770)}
+   PICTURE: a bold headline card with the leader and a reporting ring, then four short tabbed screens.
+   COLOUR and TYPE: flag blue band, red accent, green support, white ground; Archivo wide + Inter, bundled.
+   LAYOUT: fixed compact header, one screen per tab, bottom tab bar; content max 720px. */
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2-variations"),url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2-variations"),url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f1e);--card:light-dark(#f3f4f8,#151b32);--ink:light-dark(#0d1020,#eef0f8);--mute:light-dark(#5a6075,#9aa1bb);--line:light-dark(#e1e4ee,#262d4a);--blue:#0c1c8c;--red:#ce1126;--green:#3a7728;--new:light-dark(#fff4cc,#3b3110);--river:light-dark(#bcd3f5,#1d3770)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 h1,h2,h3,.fig{font-family:Archivo,system-ui,sans-serif;font-stretch:112%}
-h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}h2{font-size:24px;margin-bottom:12px}
-.band{padding:22px max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-button,select,input{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}h2{font-size:22px;margin:0 0 10px}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .small{font-size:13px;color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 16px;position:relative}
-header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;background:linear-gradient(#fff 0 2px,var(--red) 2px 4px,#fff 4px 5px,var(--green) 5px 7px,#fff 7px)}
-header h1{font-size:clamp(30px,7vw,46px);font-weight:900}
-header p{margin:6px 0 0;opacity:.88;font-size:15px}
-header .src{font-size:13px;opacity:.8}header .src a{color:#fff}
-.status{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:14px;margin-top:9px}
-.status b{font-family:Archivo,system-ui,sans-serif;font-stretch:112%}
-.live{color:var(--red);font-weight:700}.live.off{color:var(--mute)}
-#bRef{margin-left:auto;min-height:40px}
-.banner{background:light-dark(#fde7ea,#4a1520);color:light-dark(#9b0d1e,#ffb3bd);padding:10px max(4vw,16px);font-size:14px}
+header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding-block:10px 9px}
+header h1{font-size:21px;font-weight:850}
+.stat-line{grid-column:1;font-size:13px;opacity:.9;display:flex;flex-wrap:wrap;gap:0 10px}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a6e;margin-right:5px;vertical-align:1px;animation:pulse 2s infinite}
+.live.off::before{background:#9aa1bb;animation:none}
+@keyframes pulse{50%{opacity:.35}}
+#bRef{grid-row:1/3;grid-column:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;display:grid;place-items:center;padding:0}
+#bRef svg{width:20px;height:20px}#bRef.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flag{height:7px;background:linear-gradient(var(--red) 0 33%,#fff 33% 40%,var(--blue) 40% 60%,#fff 60% 67%,var(--green) 67%)}
+.credit{font-size:12px;color:var(--mute);padding:8px 0 0;line-height:1.4}
+.credit a{color:inherit}
+.banner{background:light-dark(#fde7ea,#4a1520);color:light-dark(#9b0d1e,#ffb3bd);font-size:14px;padding:10px 16px}
 </style>
-<header><div class="wrap">
-  <h1>Gambia Decides 2026</h1>
-  <p id="headline">Loading the latest results…</p>
-  <p class="src">Results from <a href="https://standard.gm/election-results">The Standard</a> (standard.gm). These are not official IEC results; final results are declared by the Independent Electoral Commission.</p>
-</div></header>
-<div class="status"><span class="live" id="live">● Live</span><span id="st-rep"></span><span id="st-dec"></span><span id="st-time" class="small"></span><button id="bRef">Refresh</button></div>
-<div class="banner" id="banner" hidden></div>
-
-<style>
-.hero{display:grid;gap:22px}
-@media(min-width:900px){.hero{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
-.cand{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.cand .nm{font-weight:600}.cand .pt{font-size:13px;color:var(--mute);margin-left:6px}
-.cand .pc{font-weight:800;font-size:22px;text-align:right}
-.bar{grid-column:1/-1;height:12px;background:var(--card);border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:6px;transition:width .6s}
-.cand .meta{grid-column:1/-1;font-size:13px;color:var(--mute)}
-.lead-tag{background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;margin-left:6px;vertical-align:2px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-content:start}
-.stat{background:var(--card);border-radius:12px;padding:14px}
-.stat b{display:block;font-size:clamp(24px,6vw,32px);font-weight:800}
-.empty{padding:30px 0;color:var(--mute)}
-</style>
-<section class="band"><div class="wrap hero">
-  <div><h2>National vote so far</h2><div id="cands"><p class="empty">Fetching results from The Standard…</p></div></div>
-  <div class="stats" id="stats"></div>
-</div></section>
-
-<style>
-.map{position:relative;display:grid;gap:8px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"ker ker ker ker jan bas" "ban kan bri man jan bas";padding:6px 0}
-.map::before{content:"";position:absolute;left:-2%;right:-2%;top:50%;height:16px;margin-top:-8px;background:var(--river);border-radius:8px;z-index:0}
-.tile{position:relative;z-index:1;border:0;border-top:6px solid var(--line);background:var(--card);border-radius:10px;padding:8px;min-height:76px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
-.tile.on{outline:3px solid var(--ink)}
-.tile .rn{font-weight:600;font-size:13px;line-height:1.2;overflow-wrap:anywhere}.tile .rc{font-weight:800;font-size:18px}
-@media(max-width:600px){.map{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"ker ker ker" "ban kan bri" "man jan bas"}.map::before{display:none}}
-.reg{margin-top:14px;background:var(--card);border-radius:12px;padding:14px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:5px 0;font-size:15px}
-.row .bar{height:7px}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>By region</h2>
-  <p class="small" style="margin:-6px 0 10px">Schematic map along the river, not to scale. Tap a region.</p>
-  <div class="map" id="map"></div>
-  <div class="reg" id="reg"></div>
-</div></section>
-
-<style>
-.strip{display:grid;gap:12px}
-.strip h3{font-size:14px;font-stretch:100%;margin-bottom:6px;color:var(--mute)}
-.dots{display:flex;flex-wrap:wrap;gap:6px}
-.dot{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:11px;font-weight:700;padding:0;color:var(--ink)}
-.dot.has{color:#fff;border:0;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.prov{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.38) 0 5px,transparent 5px 10px)!important}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:12px}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>All 53 constituencies</h2>
-  <p class="small" style="margin:-6px 0 10px">Coloured by who is ahead. Striped means provisional. Tap one for its full result.</p>
-  <div class="strip" id="strip"></div>
-  <div class="legend" id="legend"></div>
-</div></section>
-
-<style>
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.filters select,.filters input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;flex:1 1 150px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px}
-td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
-td.r,th.r{text-align:right}
-tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
-.pill{font-size:12px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap}
-.p-declared{background:var(--green);color:#fff}.p-provisional{background:light-dark(#fde7ea,#4a1520);color:light-dark(#9b0d1e,#ffb3bd)}.p-none{color:var(--mute)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
-</style>
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Results by constituency</h2>
-  <div class="filters">
-    <input id="q" type="search" placeholder="Search constituency" aria-label="Search constituency">
-    <select id="fr" aria-label="Region"><option value="">All regions</option></select>
-    <select id="fs" aria-label="Status"><option value="">All results</option><option value="declared">Declared</option><option value="provisional">Provisional</option><option value="none">No result yet</option></select>
+<header>
+  <div class="wrap">
+    <h1>Gambia Decides 2026</h1>
+    <button id="bRef" aria-label="Refresh results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+    <div class="stat-line"><span class="live" id="live">Live</span><span id="st-rep">Loading…</span><span id="st-time"></span></div>
   </div>
-  <p class="small" id="count"></p>
-  <table class="stack"><thead><tr><th>Constituency</th><th>Region</th><th>Leading</th><th class="r">Share</th><th class="r">Margin</th><th class="r">Turnout</th><th>Result</th><th>Time</th></tr></thead><tbody id="tb"></tbody></table>
-</div></section>
+  <div class="flag"></div>
+</header>
+<div class="banner" id="banner" hidden></div>
+<div class="wrap"><p class="credit">Results from <a href="https://standard.gm/election-results">The Standard</a> (standard.gm). These are not official IEC results; final results are declared by the Independent Electoral Commission.</p></div>
+
+<style>
+.view{display:none;padding:14px 0 24px}.view.on{display:block;animation:fadein .2s}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+.hero{background:var(--blue);color:#fff;border-radius:18px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:6px 14px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--lc,#e8b004)}
+.hero .tag{font-size:12px;font-weight:700;text-transform:none;background:rgba(255,255,255,.16);border-radius:20px;padding:2px 9px;justify-self:start}
+.hero .who{font-size:clamp(22px,6.4vw,30px);font-weight:850;grid-column:1}
+.hero .pty{font-size:14px;opacity:.85;grid-column:1}
+.hero .big{font-size:clamp(46px,15vw,64px);font-weight:900;line-height:1;grid-column:1;margin-top:6px}
+.hero .ahead{grid-column:1/-1;font-size:15px;opacity:.95}
+.ring{grid-column:2;grid-row:1/5;align-self:center;position:relative;width:112px;height:112px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+.ring .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.05}
+.ring .lbl b{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-size:26px}
+.ring .lbl span{font-size:11px;opacity:.85}
+.key{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;opacity:.9}
+.key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.cands{margin-top:16px}
+.cand{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;font-family:Archivo,system-ui,sans-serif;grid-row:1/3;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.cand .nm{font-weight:600;line-height:1.25}.cand .pt{font-size:12px;color:var(--mute);margin-left:5px}
+.cand .pc{font-weight:800;font-size:20px;text-align:right}
+.cand .meta{grid-column:2/4;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px;color:var(--mute)}
+.bar{height:8px;background:var(--card);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.st{background:var(--card);border-radius:12px;padding:12px}
+.st b{display:block;font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-size:clamp(17px,5vw,22px);font-weight:800}
+.st span{font-size:12px;color:var(--mute);line-height:1.25;display:block}
+</style>
+<main>
+<section class="view on" id="v-national" aria-label="National">
+  <div class="wrap">
+    <div class="hero" id="hero"><span class="tag">Loading results</span></div>
+    <div class="cands" id="cands"></div>
+    <div class="tiles3" id="nstats"></div>
+  </div>
+</section>
+
+<style>
+.map{position:relative;display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"ker ker ker" "ban kan bri" "man jan bas"}
+.tile{border:0;border-top:6px solid var(--line);background:var(--card);border-radius:12px;padding:9px;min-height:74px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+.tile.on{outline:3px solid var(--ink);outline-offset:-1px}
+.tile .rn{font-weight:600;font-size:13px;line-height:1.2;overflow-wrap:anywhere}.tile .rc{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;font-size:18px}
+.tile .rl{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:560px){.map{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"ker ker ker ker jan bas" "ban kan bri man jan bas"}.map::before{content:"";position:absolute;left:-1%;right:-1%;top:50%;height:14px;margin-top:-7px;background:var(--river);border-radius:7px}.tile{position:relative}}
+.rdet{margin-top:14px;background:var(--card);border-radius:14px;padding:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:6px 0;font-size:15px}
+.row .bar{grid-column:1/-1;height:6px;background:var(--bg)}
+.sub{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+</style>
+<section class="view" id="v-regions" aria-label="Regions">
+  <div class="wrap">
+    <h2>By region</h2>
+    <p class="small" style="margin:-4px 0 10px">Coloured by who is ahead. Tap a region for its results.</p>
+    <div class="map" id="map"></div>
+    <div class="rdet" id="rdet"></div>
+  </div>
+</section>
+
+<style>
+.tools{position:sticky;top:var(--hh,64px);z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+#q{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+.chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;min-height:36px;border-radius:18px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.grp{border-bottom:1px solid var(--line)}
+details.grp summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;font-weight:700}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 4px auto;transition:transform .2s}
+details.grp[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
+.cnt{font-weight:400;color:var(--mute);font-size:14px}
+.crow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:10px 2px;min-height:56px}
+.sw{width:14px;height:36px;border-radius:4px;background:var(--line);grid-row:1/3}
+.sw.prov{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.45) 0 4px,transparent 4px 8px)}
+.crow .cn{font-weight:600;line-height:1.25}.crow .cl{font-size:13px;color:var(--mute);grid-column:2}
+.crow .cs{grid-row:1/3;grid-column:3;text-align:right;font-size:13px;color:var(--mute)}
+.crow .cs b{display:block;font-size:16px;color:var(--ink)}
+.empty{padding:26px 0;color:var(--mute);text-align:center}
+</style>
+<section class="view" id="v-constituencies" aria-label="Constituencies">
+  <div class="wrap">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search 53 constituencies" aria-label="Search constituencies">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="groups"></div>
+  </div>
+</section>
 
 <style>
 .feed{list-style:none;margin:0;padding:0}
-.feed li{display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.feed time{font-weight:800;font-size:18px}
-footer{background:var(--blue);color:#dfe3ff;font-size:13px}
-footer a{color:#fff}
+.feed li{border-bottom:1px solid var(--line)}
+.feed button{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:2px 12px;width:100%;text-align:left;border:0;background:none;padding:12px 6px;border-radius:10px}
+.feed time{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;font-size:18px;grid-row:1/4}
+.feed .fn{font-weight:700}.feed .fl{font-size:14px}.feed .fx{font-size:12px;color:var(--mute)}
+.newchip{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.flash{animation:flash 2.4s ease-out}
+@keyframes flash{0%,30%{background:var(--new)}100%{background:transparent}}
+.pill{font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;white-space:nowrap;vertical-align:1px}
+.p-declared{background:var(--green);color:#fff}.p-provisional{background:light-dark(#fde7ea,#4a1520);color:light-dark(#9b0d1e,#ffb3bd)}.p-none{background:var(--card);color:var(--mute)}
 </style>
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Latest results</h2>
-  <ul class="feed" id="feed"></ul>
-</div></section>
-<footer class="band"><div class="wrap">
-  <p>Results come from <a href="https://standard.gm/election-results">The Standard's live results</a> and refresh every minute while the app is open. Declared results are those announced by the Independent Electoral Commission (IEC). Provisional results come from Standard reporters at counting centres and may change.</p>
-  <p>This app is independent and is not made by The Standard or the IEC. The figures it shows are not official IEC results.</p>
-</div></footer>
+<section class="view" id="v-latest" aria-label="Latest results">
+  <div class="wrap">
+    <h2>Latest results</h2>
+    <p class="small" style="margin:-4px 0 6px">The 12 most recent, newest first.</p>
+    <ul class="feed" id="feed"></ul>
+  </div>
+</section>
+</main>
 
 <style>
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(5,10,30,.55)}
-.dlg{padding:18px}.dlg h3{font-size:24px;margin-bottom:4px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 4px}
+nav button{border:0;background:none;min-height:64px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;color:var(--mute);position:relative}
+nav svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--blue);font-weight:700}
+:root{--navon:var(--blue)}
+@media (prefers-color-scheme:dark){nav button[aria-current=page]{color:#8fa4ff}}
+:root[data-theme=dark] nav button[aria-current=page]{color:#8fa4ff}:root[data-theme=light] nav button[aria-current=page]{color:var(--blue)}
+nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:currentColor}
+.badge[hidden]{display:none}
+.badge{position:absolute;top:8px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:grid;place-items:center}
 </style>
-<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<nav aria-label="Sections"><div class="wrap">
+  <button data-v="national" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>National</button>
+  <button data-v="regions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 8l6-3 8 3 6-3v11l-6 3-8-3-6 3z"/><path d="M8 5v11M16 8v11"/></svg>Regions</button>
+  <button data-v="constituencies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.3"/><circle cx="4" cy="12" r="1.3"/><circle cx="4" cy="18" r="1.3"/></svg>Constituencies</button>
+  <button data-v="latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Latest<span class="badge" id="badge" hidden></span></button>
+</div></nav>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:720px;max-height:86vh;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+dialog[open]{animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40%);opacity:.4}}
+dialog::backdrop{background:rgba(5,10,30,.5)}
+.sheet{padding:10px 18px calc(18px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-size:24px}
+.close{width:100%;min-height:48px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700;margin-top:12px}
+</style>
+<dialog id="dlg" aria-label="Constituency result"><div class="sheet" id="sheet"></div></dialog>
 
 <script>
 {
 const FEED='https://standard.gm/wp-content/uploads/standard-elections/results.json';
 const AREA={banjul:'ban',kanifing:'kan',brikama:'bri',kerewan:'ker',mansakonko:'man',janjanbureh:'jan',basse:'bas'};
-const CACHE='gd2026-feed';
+const VIEWS=['national','regions','constituencies','latest'];
+const CACHE='gd2026-feed',SEEN='gd2026-seen';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const fmt=n=>(+n||0).toLocaleString('en-GB');const pc=x=>(Math.round((+x||0)*10)/10).toFixed(1)+'%';
+const fmt=n=>(Math.round(+n)||0).toLocaleString('en-GB');const pc=x=>(Math.round((+x||0)*10)/10).toFixed(1)+'%';
 const col=c=>/^#[0-9a-f]{3,8}$/i.test(c||'')?c:'#6b7280';
 const hm=iso=>{if(!iso)return'';const d=new Date(iso);return isNaN(d)?'':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const sum=o=>Object.values(o||{}).reduce((s,x)=>s+(+x||0),0);
-const tag=s=>s==='declared'?'<span class="pill p-declared">Declared</span>':s==='provisional'?'<span class="pill p-provisional">Provisional</span>':'<span class="pill p-none">No result yet</span>';
 const has=c=>c&&(c.status==='declared'||c.status==='provisional')&&c.votes;
+const ini=n=>String(n).replace(/^A\.N\.M\.\s*/,'').split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).map(w=>w[0]).filter((_,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
+const surname=n=>{const p=String(n).split(/\s+/);return p[p.length-1]};
+const tag=s=>s==='declared'?'<span class="pill p-declared">Declared</span>':s==='provisional'?'<span class="pill p-provisional">Provisional</span>':'<span class="pill p-none">Not yet in</span>';
+const ranked=v=>Object.entries(v||{}).map(([id,x])=>[id,+x||0]).sort((a,b)=>b[1]-a[1]);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let D=null, selReg=null, lastOk=null, cands={};
+let D=null,cands={},lastOk=null,selReg=null,filter='all',view='national',prevShare={},prevSig={},flashIds=new Set();
+let seen=store.get(SEEN,null);
+const scrollPos={};
+function info(c){const r=ranked(c.votes),t=c.total||sum(c.votes);return{lead:c.leader||(r[0]&&r[0][0]),share:t&&r[0]?r[0][1]/t*100:0,margin:t&&r[1]?(r[0][1]-r[1][1])/t*100:0,turn:c.registered?t/c.registered*100:null,t,r}}
+const nm=id=>cands[id]?cands[id].name:id;
+const av=(id,size)=>{const c=cands[id]||{};return`<span class="av" style="background:${col(c.colour)}${size?';width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.36)+'px':''}" aria-hidden="true">${esc(ini(c.name||id))}</span>`};
 
-function ranked(votes){return Object.entries(votes||{}).map(([id,v])=>[id,+v||0]).sort((a,b)=>b[1]-a[1])}
-function cInfo(c){const r=ranked(c.votes),t=c.total||sum(c.votes);return{lead:c.leader||r[0]&&r[0][0],share:t&&r[0]?r[0][1]/t*100:0,margin:t&&r[1]?(r[0][1]-r[1][1])/t*100:0,turn:c.registered?t/c.registered*100:null,t}}
+function renderHeader(){
+  const S=D.summary||{},rep=(S.declared||0)+(S.provisional||0),total=S.constituencies||(D.constituencies||[]).length;
+  $('st-rep').textContent=`${rep} of ${total} reporting`;
+  $('st-time').textContent=`Checked ${lastOk?hm(lastOk.toISOString()):'–'}`;
+}
 
-function render(){
-  if(!D)return;
-  const S=D.summary||{},C=(D.candidates||[]).slice().sort((a,b)=>(b.votes||0)-(a.votes||0)),R=D.regions||[],K=D.constituencies||[];
-  cands={};C.forEach(c=>cands[c.id]=c);
-  const nm=id=>cands[id]?cands[id].name:id;
-  const rep=(S.declared||0)+(S.provisional||0),tot=S.total_votes||0,total=S.constituencies||K.length;
-  const L=C[0];
-  $('headline').textContent=tot&&L?`${L.name} leads as ${rep} of ${total} constituencies report`:'Waiting for the first results';
-  $('st-rep').innerHTML=`<b>${rep}</b> of ${total} reporting`;
-  $('st-dec').textContent=`${S.declared||0} declared · ${S.provisional||0} provisional`;
-  $('st-time').textContent=`Latest result ${hm(D.last_result_at)||'–'} · checked ${lastOk?hm(lastOk.toISOString()):'–'}`;
-  $('cands').innerHTML=C.map((c,k)=>`<div class="cand"><div><span class="nm">${esc(c.name)}</span><span class="pt">${esc(c.party_short||c.party)}</span>${k===0&&tot?'<span class="lead-tag">Leading</span>':''}</div><div class="pc fig num">${tot?pc(c.share):'–'}</div><div class="bar"><i style="width:${Math.min(100,+c.share||0)}%;background:${col(c.colour)}"></i></div><div class="meta num">${fmt(c.votes)} votes · ${+c.constituencies_won||0} ${(+c.constituencies_won===1)?'constituency':'constituencies'} won</div></div>`).join('');
-  $('stats').innerHTML=`<div class="stat"><b class="fig num">${fmt(tot)}</b>Votes counted</div><div class="stat"><b class="fig num">${S.registered_reporting?pc(tot/S.registered_reporting*100):'–'}</b>Turnout in reporting constituencies</div><div class="stat"><b class="fig num">${fmt(S.registered)}</b>Registered voters nationally (IEC)</div><div class="stat"><b class="fig num">${rep}/${total}</b>Constituencies reporting</div>`;
-  // regions
+function renderNational(){
+  const S=D.summary||{},C=(D.candidates||[]).slice().sort((a,b)=>(b.votes||0)-(a.votes||0));
+  const tot=S.total_votes||sum(Object.fromEntries(C.map(c=>[c.id,c.votes]))),total=S.constituencies||53,dec=S.declared||0,prov=S.provisional||0,rep=dec+prov;
+  const L=C[0],R2=C[1],R=40,CIRC=2*Math.PI*R,fd=dec/total*CIRC,fp=prov/total*CIRC;
+  if(!tot||!L){$('hero').innerHTML='<span class="tag">Waiting for the first results</span>';$('cands').innerHTML='';return}
+  const lead=R2?(L.votes-R2.votes):0;
+  $('hero').style.setProperty('--lc',col(L.colour));
+  $('hero').innerHTML=`<span class="tag">Leading nationally</span>
+   <div class="ring" role="img" aria-label="${rep} of ${total} constituencies reporting"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" stroke="rgba(255,255,255,.18)"/><circle cx="50" cy="50" r="${R}" stroke="#5fd17a" stroke-dasharray="${fd} ${CIRC}"/><circle cx="50" cy="50" r="${R}" stroke="#ff8a98" stroke-dasharray="${fp} ${CIRC}" stroke-dashoffset="${-fd}"/></svg><div class="lbl"><b class="num">${rep}/${total}</b><span>reporting</span></div></div>
+   <div class="who">${esc(L.name)}</div><div class="pty">${esc(L.party)}</div>
+   <div class="big fig num" data-count="${L.share}">${pc(L.share)}</div>
+   <div class="ahead">${R2?`${(L.share-R2.share).toFixed(1)} points (${fmt(lead)} votes) ahead of ${esc(R2.name)}`:''}</div>
+   <div class="key"><span><i style="background:#5fd17a"></i>${dec} declared</span><span><i style="background:#ff8a98"></i>${prov} provisional</span><span><i style="background:rgba(255,255,255,.3)"></i>${Math.max(0,total-rep)} not yet in</span></div>`;
+  $('cands').innerHTML=C.map(c=>`<div class="cand">${av(c.id)}<div><span class="nm">${esc(c.name)}</span><span class="pt">${esc(c.party_short||c.party)}</span></div><div class="pc fig num">${pc(c.share)}</div><div class="meta"><div class="bar"><i data-w="${Math.min(100,+c.share||0)}" style="width:${Math.min(100,prevShare[c.id]==null?0:prevShare[c.id])}%;background:${col(c.colour)}"></i></div><span class="num">${fmt(c.votes)}${+c.constituencies_won?` · won ${+c.constituencies_won}`:''}</span></div></div>`).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('cands').querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
+  C.forEach(c=>prevShare[c.id]=Math.min(100,+c.share||0));
+  $('nstats').innerHTML=`<div class="st"><b class="num">${fmt(tot)}</b><span>votes counted</span></div><div class="st"><b class="num">${S.registered_reporting?pc(tot/S.registered_reporting*100):'–'}</b><span>turnout in reporting areas</span></div><div class="st"><b class="num">${fmt(S.registered)}</b><span>registered voters (IEC)</span></div>`;
+}
+
+function renderRegions(){
+  const R=D.regions||[],K=D.constituencies||[];
   if(!selReg||!R.some(r=>r.id===selReg))selReg=(R.find(r=>r.reporting)||R[0]||{}).id;
   $('map').innerHTML=R.map(r=>{const top=ranked(r.votes)[0];const c=top&&top[1]?cands[top[0]]:null;
-    return`<button class="tile${r.id===selReg?' on':''}" style="${AREA[r.id]?'grid-area:'+AREA[r.id]+';':''}${c?'border-top-color:'+col(c.colour):''}" data-r="${esc(r.id)}" aria-pressed="${r.id===selReg}"><span class="rn">${esc(r.name)}</span><span class="rc fig num">${+r.reporting||0}/${+r.constituencies||0}</span></button>`}).join('');
-  const r=R.find(x=>x.id===selReg);
-  if(r){const rt=r.total||sum(r.votes);
-    $('reg').innerHTML=`<h3 style="font-size:20px">${esc(r.name)}</h3><p class="small" style="margin:2px 0 8px">${+r.reporting||0} of ${+r.constituencies||0} constituencies reporting · ${fmt(rt)} votes</p>`+
-    (rt?ranked(r.votes).map(([id,v])=>`<div class="row"><span>${esc(nm(id))} <span class="small">${esc(cands[id]&&cands[id].party_short)}</span></span><span class="num">${pc(v/rt*100)} · ${fmt(v)}</span><div class="bar"><i style="width:${v/rt*100}%;background:${col(cands[id]&&cands[id].colour)}"></i></div></div>`).join(''):'<p class="small">No results yet in this region.</p>')}
-  // strip
-  $('strip').innerHTML=R.map(r=>{const cs=K.filter(c=>c.region===r.id);return`<div><h3>${esc(r.name.toUpperCase())} ${cs.filter(has).length}/${cs.length}</h3><div class="dots">${cs.map(c=>{const ok=has(c),i=ok?cInfo(c):null,lc=ok&&cands[i.lead];const ab=String(c.name).split(/\s+/).map(w=>w[0]).join('').slice(0,3);
-    return`<button class="dot${ok?' has':''}${ok&&c.status==='provisional'?' prov':''}" style="${lc?'background-color:'+col(lc.colour):''}" data-c="${esc(c.id)}" aria-label="${esc(c.name)}${ok?', '+esc(nm(i.lead))+' ahead':', no result yet'}">${esc(ab)}</button>`}).join('')}</div></div>`}).join('');
-  $('legend').innerHTML=C.map(c=>`<span style="--c:${col(c.colour)}">${esc(c.name)}</span>`).join('');
-  // table
-  const fr=$('fr');if(fr.options.length===1)fr.innerHTML+=R.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
-  const qs=$('q').value.trim().toLowerCase(),fv=fr.value,fs=$('fs').value,rn=id=>(R.find(x=>x.id===id)||{}).name||id;
-  const rows=K.filter(c=>(!qs||String(c.name).toLowerCase().includes(qs))&&(!fv||c.region===fv)&&(!fs||(fs==='none'?!has(c):has(c)&&c.status===fs)))
-    .sort((a,b)=>(has(b)-has(a))||String(b.updated_at||'').localeCompare(String(a.updated_at||''))||String(a.name).localeCompare(b.name));
-  $('count').textContent=`${rows.length} of ${K.length} shown`;
-  $('tb').innerHTML=rows.map(c=>{const ok=has(c),i=ok?cInfo(c):null;return`<tr data-c="${esc(c.id)}" tabindex="0"><td><b>${esc(c.name)}</b>${ok&&c.note?`<br><span class="small">${esc(c.note)}</span>`:''}</td><td>${esc(rn(c.region))}</td><td>${ok?esc(nm(i.lead)):''}</td><td class="r num">${ok?pc(i.share):''}</td><td class="r num">${ok?pc(i.margin):''}</td><td class="r num">${ok&&i.turn!=null?pc(i.turn):''}</td><td>${tag(ok&&c.status)}</td><td class="num">${ok?hm(c.updated_at):''}</td></tr>`}).join('');
-  // latest
-  const latest=K.filter(has).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))).slice(0,12);
-  $('feed').innerHTML=latest.length?latest.map(c=>{const i=cInfo(c);return`<li><time class="fig">${hm(c.updated_at)}</time><div><b>${esc(c.name)}</b> ${c.status} result. ${esc(nm(i.lead))} ahead with ${pc(i.share)}. ${tag(c.status)}${c.note?`<br><span class="small">${esc(c.note)}</span>`:''}</div></li>`}).join(''):'<li><span></span><span class="small">No results yet.</span></li>';
+    return`<button class="tile${r.id===selReg?' on':''}" style="${AREA[r.id]?'grid-area:'+AREA[r.id]+';':''}${c?'border-top-color:'+col(c.colour):''}" data-r="${esc(r.id)}" aria-pressed="${r.id===selReg}"><span class="rn">${esc(r.name)}</span><span class="rl">${c?esc(surname(c.name))+' ahead':'No results yet'}</span><span class="rc num">${+r.reporting||0}/${+r.constituencies||0}</span></button>`}).join('');
+  const r=R.find(x=>x.id===selReg);if(!r){$('rdet').innerHTML='';return}
+  const rt=r.total||sum(r.votes),cs=K.filter(c=>c.region===r.id);
+  $('rdet').innerHTML=`<h3 style="font-size:20px">${esc(r.name)}</h3><p class="small" style="margin:2px 0 8px">${+r.reporting||0} of ${+r.constituencies||0} constituencies reporting · ${fmt(rt)} votes</p>`+
+   (rt?ranked(r.votes).map(([id,v])=>`<div class="row"><span>${esc(nm(id))}</span><span class="num">${pc(v/rt*100)} · ${fmt(v)}</span><div class="bar"><i style="width:${v/rt*100}%;background:${col(cands[id]&&cands[id].colour)}"></i></div></div>`).join(''):'<p class="small">No results yet in this region.</p>')+
+   `<div class="sub"><p class="small" style="margin:0 0 2px">Constituencies</p>${cs.map(crow).join('')}</div>`;
 }
 
-function openC(id){
-  const c=(D.constituencies||[]).find(x=>x.id===id);if(!c)return;
-  const R=D.regions||[],rn=(R.find(x=>x.id===c.region)||{}).name||c.region,ok=has(c),i=ok?cInfo(c):null;
-  $('dlgBody').innerHTML=`<h3>${esc(c.name)}</h3><p class="small">${esc(rn)} region · ${tag(ok&&c.status)}${ok?' · '+hm(c.updated_at):''}</p>`+
-   (ok?`${c.note?`<p class="small">${esc(c.note)}</p>`:''}${ranked(c.votes).map(([cid,v])=>`<div class="row"><span>${esc(cands[cid]?cands[cid].name:cid)} <span class="small">${esc(cands[cid]&&cands[cid].party_short)}</span></span><span class="num">${pc(i.t?v/i.t*100:0)} · ${fmt(v)}</span><div class="bar"><i style="width:${i.t?v/i.t*100:0}%;background:${col(cands[cid]&&cands[cid].colour)}"></i></div></div>`).join('')}<p class="small">${fmt(i.t)} votes counted${c.registered?` of ${fmt(c.registered)} registered (turnout so far ${pc(i.turn)})`:''}.</p>`:`<p>No result yet.</p>`)+
-   `<p class="small">${c.polling_centres?fmt(c.polling_centres)+' polling centres. ':''}${c.registered?fmt(c.registered)+' registered voters (IEC).':''}</p><button data-x style="background:var(--blue);color:#fff;border:0">Close</button>`;
-  $('dlgBody').querySelector('[data-x]').onclick=()=>$('dlg').close();
-  $('dlg').showModal();
+function crow(c){const ok=has(c),i=ok?info(c):null,lc=ok&&cands[i.lead];
+  return`<button class="crow${flashIds.has(c.id)?' flash':''}" data-c="${esc(c.id)}"><span class="sw${ok&&c.status==='provisional'?' prov':''}" style="${lc?'background-color:'+col(lc.colour):''}"></span><span class="cn">${esc(c.name)}</span><span class="cl">${ok?esc(surname(lc?lc.name:i.lead))+' ahead · '+tag(c.status):tag(null)}</span><span class="cs">${ok?`<b class="num">${pc(i.share)}</b>${hm(c.updated_at)}`:''}</span></button>`}
+
+function renderConstituencies(){
+  const R=D.regions||[],K=D.constituencies||[],q=$('q').value.trim().toLowerCase();
+  const n={all:K.length,declared:K.filter(c=>has(c)&&c.status==='declared').length,provisional:K.filter(c=>has(c)&&c.status==='provisional').length,none:K.filter(c=>!has(c)).length};
+  const labels={all:'All',declared:'Declared',provisional:'Provisional',none:'Not yet in'};
+  $('chips').innerHTML=Object.keys(labels).map(k=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${labels[k]} <span class="num">${n[k]}</span></button>`).join('');
+  const match=c=>(!q||String(c.name).toLowerCase().includes(q))&&(filter==='all'||(filter==='none'?!has(c):has(c)&&c.status===filter));
+  const openAll=!!q||filter!=='all',openNow=new Set([...document.querySelectorAll('details.grp[open]')].map(d=>d.dataset.r));
+  const html=R.map(r=>{const cs=K.filter(c=>c.region===r.id&&match(c));if(!cs.length)return'';
+    return`<details class="grp" data-r="${esc(r.id)}"${openAll||openNow.has(r.id)?' open':''}><summary>${esc(r.name)} <span class="cnt">${cs.filter(has).length}/${cs.length}${openAll?'':' reporting'}</span></summary>${cs.map(crow).join('')}</details>`}).join('');
+  $('groups').innerHTML=html||'<p class="empty">No constituencies match.</p>';
 }
 
-// ---- data loading ----
+function renderLatest(){
+  const K=(D.constituencies||[]).filter(has).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))).slice(0,12);
+  if(!seen){seen={};(D.constituencies||[]).forEach(c=>{if(has(c))seen[c.id]=c.updated_at});store.set(SEEN,seen)}
+  const isNew=c=>seen[c.id]!==c.updated_at;
+  $('feed').innerHTML=K.length?K.map(c=>{const i=info(c);return`<li><button data-c="${esc(c.id)}" class="${flashIds.has(c.id)?'flash':''}"><time class="num">${hm(c.updated_at)}</time><span class="fn">${esc(c.name)}${isNew(c)?'<span class="newchip">New</span>':''}</span><span class="fl">${esc(nm(i.lead))} ahead with ${pc(i.share)} ${tag(c.status)}</span>${c.note?`<span class="fx">${esc(c.note)}</span>`:''}</button></li>`}).join(''):'<li class="empty">No results yet.</li>';
+  const cnt=(D.constituencies||[]).filter(c=>has(c)&&isNew(c)).length;
+  $('badge').hidden=!cnt||view==='latest';$('badge').textContent=cnt>99?'99+':cnt;
+}
+
+function render(){if(!D)return;cands={};(D.candidates||[]).forEach(c=>cands[c.id]=c);renderHeader();renderNational();renderRegions();renderConstituencies();renderLatest()}
+
+function markSeen(){if(!D||!seen)return;(D.constituencies||[]).forEach(c=>{if(has(c))seen[c.id]=c.updated_at});store.set(SEEN,seen)}
+
+// ---- tabs and back button ----
+function show(v,fromHash){
+  if(!VIEWS.includes(v))v='national';
+  if(v===view&&!fromHash){scrollTo({top:0,behavior:'smooth'});return}
+  scrollPos[view]=scrollY;view=v;
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',false));
+  document.querySelector(`nav button[data-v="${v}"]`).setAttribute('aria-current','page');
+  scrollTo(0,scrollPos[v]||0);
+  if(v==='latest'){$('badge').hidden=true;setTimeout(()=>{if(view==='latest'){markSeen()}},2500)}
+  else if(D)renderLatest();
+  if(!fromHash){const h='#'+v;if(location.hash!==h)location.hash=v}
+}
+function route(){const h=location.hash.slice(1);
+  if(h.startsWith('c-')){openC(h.slice(2),true);return}
+  if($('dlg').open)$('dlg').close();
+  show(h||'national',true)}
+window.addEventListener('hashchange',route);
+
+function openC(id,fromHash){
+  const c=(D&&D.constituencies||[]).find(x=>x.id===id);if(!c)return;
+  if(!fromHash){location.hash='c-'+id;return}
+  const R=D.regions||[],rn=(R.find(x=>x.id===c.region)||{}).name||c.region,ok=has(c),i=ok?info(c):null;
+  $('sheet').innerHTML=`<div class="grab"></div><h3>${esc(c.name)}</h3><p class="small" style="margin:4px 0 10px">${esc(rn)} region · ${tag(ok&&c.status)}${ok?' · '+hm(c.updated_at):''}</p>`+
+   (ok?`${c.note?`<p class="small" style="margin:-4px 0 8px">${esc(c.note)}</p>`:''}${i.r.map(([cid,v])=>`<div class="row"><span>${esc(nm(cid))}</span><span class="num">${pc(i.t?v/i.t*100:0)} · ${fmt(v)}</span><div class="bar"><i style="width:${i.t?v/i.t*100:0}%;background:${col(cands[cid]&&cands[cid].colour)}"></i></div></div>`).join('')}<p class="small">${fmt(i.t)} votes counted${c.registered?` of ${fmt(c.registered)} registered (${pc(i.turn)} so far)`:''}. Margin ${pc(i.margin)}.</p>`:`<p>No result yet.</p>`)+
+   `<p class="small">${c.polling_centres?fmt(c.polling_centres)+' polling centres · ':''}${c.registered?fmt(c.registered)+' registered voters (IEC)':''}</p><button class="close" data-x>Close</button>`;
+  $('sheet').querySelector('[data-x]').onclick=()=>history.back();
+  if(!$('dlg').open)$('dlg').showModal();
+}
+$('dlg').addEventListener('cancel',e=>{e.preventDefault();history.back()});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))history.back()});
+
+// ---- data ----
 function banner(t){$('banner').hidden=!t;$('banner').textContent=t||''}
-function setBusy(b){$('bRef').disabled=b;$('bRef').textContent=b?'Checking…':'Refresh'}
+function busy(b){$('bRef').classList.toggle('spin',b);$('bRef').disabled=b}
 function accept(text,fromCache){
   let j;try{j=JSON.parse(text)}catch(e){return false}
   if(!j||!Array.isArray(j.candidates)||!Array.isArray(j.constituencies))return false;
+  if(D&&!fromCache){flashIds=new Set(j.constituencies.filter(c=>has(c)&&prevSig[c.id]!==(c.updated_at+'|'+c.total)).map(c=>c.id));setTimeout(()=>flashIds.clear(),3000)}
+  j.constituencies.forEach(c=>prevSig[c.id]=c.updated_at+'|'+c.total);
   D=j;if(!fromCache){lastOk=new Date();try{localStorage.setItem(CACHE,text)}catch(e){}}
-  render();return true;
+  render();if(view==='latest'&&!fromCache)setTimeout(markSeen,2500);return true;
 }
-window.onResults=function(text){setBusy(false);
-  if(accept(text,false)){banner('');$('live').className='live';$('live').textContent='● Live'}
-  else window.onResultsError('The results feed sent something unexpected.')};
-window.onResultsError=function(msg){setBusy(false);$('live').className='live off';$('live').textContent='● Offline';
-  banner((D?'Showing the last results this phone downloaded. ':'')+'Couldn\'t reach The Standard just now'+(msg?' ('+msg+')':'')+'. The app will try again in a minute.')};
-function refresh(){
-  setBusy(true);
+window.onResults=function(text){busy(false);
+  if(accept(text,false)){banner('');$('live').className='live';$('live').textContent='Live'}
+  else window.onResultsError('the results feed sent something unexpected')};
+window.onResultsError=function(msg){busy(false);$('live').className='live off';$('live').textContent='Offline';
+  banner((D?'Showing the last results this phone downloaded. ':'')+'Couldn\'t reach The Standard just now'+(msg?' ('+msg+')':'')+'. Trying again in a minute.')};
+function refresh(){busy(true);
   if(window.Native&&Native.requestResults){Native.requestResults();return}
-  // Outside the Android app (e.g. testing in a browser) try a direct fetch.
-  fetch(FEED+'?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(window.onResults).catch(e=>window.onResultsError(e.message));
-}
-try{const c=localStorage.getItem(CACHE);if(c)accept(c,true)}catch(e){}
-['q','fr','fs'].forEach(id=>$(id).addEventListener('input',render));
-document.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t){openC(t.dataset.c);return}
-  const m=e.target.closest('.tile');if(m){selReg=m.dataset.r;render()}});
-$('tb').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-c]');if(t)openC(t.dataset.c)}});
+  fetch(FEED+'?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(window.onResults).catch(e=>window.onResultsError(e.message))}
+
+// ---- events ----
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]');if(c){openC(c.dataset.c);return}
+  const t=e.target.closest('.tile');if(t){selReg=t.dataset.r;renderRegions();return}
+  const f=e.target.closest('.chip');if(f){filter=f.dataset.f;renderConstituencies()}});
+$('q').addEventListener('input',renderConstituencies);
 $('bRef').onclick=refresh;
+const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
+new ResizeObserver(hh).observe(document.querySelector('header'));
+
+try{const c=localStorage.getItem(CACHE);if(c)accept(c,true)}catch(e){}
+route();
 refresh();
 setInterval(()=>{if(!document.hidden)refresh()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
