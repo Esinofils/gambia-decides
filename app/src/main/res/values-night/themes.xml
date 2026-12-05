@@ -1,0 +1,9 @@
+<resources>
+    <!-- Dark parent so the app's page follows the phone's dark mode. -->
+    <style name="AppTheme.Base" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#0C1C8C</item>
+        <item name="android:navigationBarColor">#0B0F1E</item>
+        <item name="android:windowBackground">@color/night_bg</item>
+    </style>
+    <style name="AppTheme" parent="AppTheme.Base" />
+</resources>
