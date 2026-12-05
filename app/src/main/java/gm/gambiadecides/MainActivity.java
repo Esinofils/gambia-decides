@@ -1,6 +1,10 @@
 package gm.gambiadecides;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -21,16 +25,19 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends Activity {
     // The Standard's public results feed (the same file their results page reads).
-    private static final String FEED =
+    static final String FEED =
             "https://standard.gm/wp-content/uploads/standard-elections/results.json";
     private static final int MAX_BYTES = 5 * 1024 * 1024;
 
     private WebView web;
     private final AtomicBoolean busy = new AtomicBoolean(false);
+    private static final int REQ_NOTIFY = 7;
+    private SharedPreferences prefs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        prefs = getSharedPreferences("gd", MODE_PRIVATE);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -50,10 +57,46 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+        if (prefs.getBoolean("notify", false)) ResultsWorker.schedule(this);
+    }
+
+    private boolean hasNotifyPermission() {
+        return Build.VERSION.SDK_INT < 33
+                || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void setNotifyState(boolean on) {
+        prefs.edit().putBoolean("notify", on).apply();
+        if (on) ResultsWorker.schedule(this); else ResultsWorker.cancel(this);
+        final String js = "window.onNotifyState&&window.onNotifyState(" + on + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == REQ_NOTIFY) {
+            setNotifyState(results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED);
+        }
     }
 
     /** Called from the page's JavaScript as Native.requestResults(). */
     private class Bridge {
+        @JavascriptInterface
+        public boolean notifyAvailable() { return true; }
+
+        @JavascriptInterface
+        public boolean notifyEnabled() { return prefs.getBoolean("notify", false) && hasNotifyPermission(); }
+
+        @JavascriptInterface
+        public void setNotify(boolean on) {
+            if (on && !hasNotifyPermission()) {
+                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFY));
+                return;
+            }
+            setNotifyState(on);
+        }
+
         @JavascriptInterface
         public void requestResults() {
             if (!busy.compareAndSet(false, true)) return;
@@ -74,7 +117,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static String download(String address) throws Exception {
+    static String download(String address) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(20000);
