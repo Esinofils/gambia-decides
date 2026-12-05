@@ -16,6 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f1e);--card:light-dark(#f3f4f8,#151b32);--ink:light-dark(#0d1020,#eef0f8);--mute:light-dark(#5a6075,#9aa1bb);--line:light-dark(#e1e4ee,#262d4a);--blue:#0c1c8c;--red:#ce1126;--green:#3a7728;--new:light-dark(#fff4cc,#3b3110);--river:light-dark(#bcd3f5,#1d3770)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 h1,h2,h3,.fig{font-family:Archivo,system-ui,sans-serif;font-stretch:112%}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}h2{font-size:22px;margin:0 0 10px}
@@ -82,9 +83,10 @@ header h1{font-size:21px;font-weight:850}
 .cand .meta{grid-column:2/4;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px;color:var(--mute)}
 .bar{height:8px;background:var(--card);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.tiles3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.tiles3 .wide{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
 .st{background:var(--card);border-radius:12px;padding:12px}
-.st b{display:block;font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-size:clamp(17px,5vw,22px);font-weight:800}
+.st b{display:block;font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-size:clamp(18px,5.6vw,24px);font-weight:800;overflow-wrap:anywhere}
 .st span{font-size:12px;color:var(--mute);line-height:1.25;display:block}
 </style>
 <main>
@@ -248,7 +250,7 @@ function renderNational(){
   $('cands').innerHTML=C.map(c=>`<div class="cand">${av(c.id)}<div><span class="nm">${esc(c.name)}</span><span class="pt">${esc(c.party_short||c.party)}</span></div><div class="pc fig num">${pc(c.share)}</div><div class="meta"><div class="bar"><i data-w="${Math.min(100,+c.share||0)}" style="width:${Math.min(100,prevShare[c.id]==null?0:prevShare[c.id])}%;background:${col(c.colour)}"></i></div><span class="num">${fmt(c.votes)}${+c.constituencies_won?` · won ${+c.constituencies_won}`:''}</span></div></div>`).join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('cands').querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
   C.forEach(c=>prevShare[c.id]=Math.min(100,+c.share||0));
-  $('nstats').innerHTML=`<div class="st"><b class="num">${fmt(tot)}</b><span>votes counted</span></div><div class="st"><b class="num">${S.registered_reporting?pc(tot/S.registered_reporting*100):'–'}</b><span>turnout in reporting areas</span></div><div class="st"><b class="num">${fmt(S.registered)}</b><span>registered voters (IEC)</span></div>`;
+  $('nstats').innerHTML=`<div class="st"><b class="num">${fmt(tot)}</b><span>votes counted</span></div><div class="st"><b class="num">${S.registered_reporting?pc(tot/S.registered_reporting*100):'–'}</b><span>turnout in reporting areas</span></div><div class="st wide"><b class="num">${fmt(S.registered)}</b><span>registered voters nationally (IEC)</span></div>`;
 }
 
 function renderRegions(){
