@@ -33,6 +33,7 @@ header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 16px;positio
 header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;background:linear-gradient(#fff 0 2px,var(--red) 2px 4px,#fff 4px 5px,var(--green) 5px 7px,#fff 7px)}
 header h1{font-size:clamp(30px,7vw,46px);font-weight:900}
 header p{margin:6px 0 0;opacity:.88;font-size:15px}
+header .src{font-size:13px;opacity:.8}header .src a{color:#fff}
 .status{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:14px;margin-top:9px}
 .status b{font-family:Archivo,system-ui,sans-serif;font-stretch:112%}
 .live{color:var(--red);font-weight:700}.live.off{color:var(--mute)}
@@ -42,6 +43,7 @@ header p{margin:6px 0 0;opacity:.88;font-size:15px}
 <header><div class="wrap">
   <h1>Gambia Decides 2026</h1>
   <p id="headline">Loading the latest results…</p>
+  <p class="src">Results from <a href="https://standard.gm/election-results">The Standard</a> (standard.gm). These are not official IEC results; final results are declared by the Independent Electoral Commission.</p>
 </div></header>
 <div class="status"><span class="live" id="live">● Live</span><span id="st-rep"></span><span id="st-dec"></span><span id="st-time" class="small"></span><button id="bRef">Refresh</button></div>
 <div class="banner" id="banner" hidden></div>
@@ -137,7 +139,7 @@ footer a{color:#fff}
 </div></section>
 <footer class="band"><div class="wrap">
   <p>Results come from <a href="https://standard.gm/election-results">The Standard's live results</a> and refresh every minute while the app is open. Declared results are those announced by the Independent Electoral Commission (IEC). Provisional results come from Standard reporters at counting centres and may change.</p>
-  <p>This app is independent and is not made by The Standard or the IEC.</p>
+  <p>This app is independent and is not made by The Standard or the IEC. The figures it shows are not official IEC results.</p>
 </div></footer>
 
 <style>
