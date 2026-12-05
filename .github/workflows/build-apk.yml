@@ -2,7 +2,13 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -20,7 +26,14 @@ jobs:
         run: |
           if [ -d gambia-decides ]; then cd gambia-decides; fi
           gradle assembleDebug
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/GambiaDecides.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: GambiaDecides-apk
-          path: '**/app/build/outputs/apk/debug/app-debug.apk'
+          path: out/GambiaDecides.apk
+      - name: Attach APK to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" out/GambiaDecides.apk --clobber --repo "${{ github.repository }}"
