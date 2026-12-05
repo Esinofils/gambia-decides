@@ -60,8 +60,7 @@ header h1{font-size:21px;font-weight:850}
 <style>
 .view{display:none;padding:14px 0 24px}.view.on{display:block;animation:fadein .2s}
 @keyframes fadein{from{opacity:0;transform:translateY(4px)}}
-.hero{background:var(--blue);color:#fff;border-radius:16px;padding:12px 14px 12px 18px;display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:2px 12px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--lc,#e8b004)}
+.hero{background:var(--hb,var(--blue));color:var(--hf,#fff);border-radius:16px;padding:12px 14px 12px 18px;display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:2px 12px;position:relative;overflow:hidden}
 .hero .tag{font-size:11px;font-weight:700;opacity:.8;justify-self:start}
 .hero .who{font-size:clamp(17px,4.8vw,21px);font-weight:800;grid-column:1;line-height:1.15}
 .hero .pty{display:none}
@@ -69,14 +68,22 @@ header h1{font-size:21px;font-weight:850}
 .hero .ahead{grid-column:1/-1;font-size:13px;opacity:.95;margin-top:4px}
 .ring{grid-column:2;grid-row:1/4;align-self:center;position:relative;width:80px;height:80px}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:11}
+.ring circle{fill:none;stroke-width:11;stroke:currentColor}
+.ring .t{opacity:.2}.ring .p{opacity:.55}
+.key .kd{background:currentColor}.key .kp{background:currentColor;opacity:.55}.key .kn{background:currentColor;opacity:.2}
 .ring .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.05}
 .ring .lbl b{font-family:Archivo,system-ui,sans-serif;font-stretch:100%;font-size:16px}
 .ring .lbl span{font-size:10px;opacity:.85}
 .key{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11px;opacity:.9}
 .key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
-.cands{margin-top:16px}
-.cand{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cands{margin-top:4px}
+.cand{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;border-radius:0}
+.cand:active{background:var(--card)}
+.hint{font-size:12px;color:var(--mute);margin:14px 0 0}
+.phead{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 12px;align-items:center}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.lead-chip{font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px;background:var(--ink);color:var(--bg)}
+.sheet .sh{font-size:17px;margin:16px 0 4px}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;font-family:Archivo,system-ui,sans-serif;grid-row:1/3;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .cand .nm{font-weight:600;line-height:1.25}.cand .pt{font-size:12px;color:var(--mute);margin-left:5px}
 .cand .pc{font-weight:800;font-size:20px;text-align:right}
@@ -93,6 +100,7 @@ header h1{font-size:21px;font-weight:850}
 <section class="view on" id="v-national" aria-label="National">
   <div class="wrap">
     <div class="hero" id="hero"><span class="tag">Loading results</span></div>
+    <p class="hint">Tap a candidate to see where their votes come from.</p>
     <div class="cands" id="cands"></div>
     <div class="tiles3" id="nstats"></div>
   </div>
@@ -226,6 +234,8 @@ let seen=store.get(SEEN,null);
 const scrollPos={};
 function info(c){const r=ranked(c.votes),t=c.total||sum(c.votes);return{lead:c.leader||(r[0]&&r[0][0]),share:t&&r[0]?r[0][1]/t*100:0,margin:t&&r[1]?(r[0][1]-r[1][1])/t*100:0,turn:c.registered?t/c.registered*100:null,t,r}}
 const nm=id=>cands[id]?cands[id].name:id;
+const textOn=h=>{let x=h.slice(1);if(x.length<6)x=x.split('').map(c=>c+c).join('');const [r,g,b]=[0,2,4].map(i=>parseInt(x.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.36?'#15120a':'#fff'};
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 const av=(id,size)=>{const c=cands[id]||{};return`<span class="av" style="background:${col(c.colour)}${size?';width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.36)+'px':''}" aria-hidden="true">${esc(ini(c.name||id))}</span>`};
 
 function renderHeader(){
@@ -240,14 +250,14 @@ function renderNational(){
   const L=C[0],R2=C[1],R=40,CIRC=2*Math.PI*R,fd=dec/total*CIRC,fp=prov/total*CIRC;
   if(!tot||!L){$('hero').innerHTML='<span class="tag">Waiting for the first results</span>';$('cands').innerHTML='';return}
   const lead=R2?(L.votes-R2.votes):0;
-  $('hero').style.setProperty('--lc',col(L.colour));
+  const hb=col(L.colour);$('hero').style.setProperty('--hb',hb);$('hero').style.setProperty('--hf',textOn(hb));
   $('hero').innerHTML=`<span class="tag">Leading nationally</span>
-   <div class="ring" role="img" aria-label="${rep} of ${total} constituencies reporting"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${R}" stroke="rgba(255,255,255,.18)"/><circle cx="50" cy="50" r="${R}" stroke="#5fd17a" stroke-dasharray="${fd} ${CIRC}"/><circle cx="50" cy="50" r="${R}" stroke="#ff8a98" stroke-dasharray="${fp} ${CIRC}" stroke-dashoffset="${-fd}"/></svg><div class="lbl"><b class="num">${rep}/${total}</b><span>reporting</span></div></div>
+   <div class="ring" role="img" aria-label="${rep} of ${total} constituencies reporting"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="${R}"/><circle cx="50" cy="50" r="${R}" stroke-dasharray="${fd} ${CIRC}"/><circle class="p" cx="50" cy="50" r="${R}" stroke-dasharray="${fp} ${CIRC}" stroke-dashoffset="${-fd}"/></svg><div class="lbl"><b class="num">${rep}/${total}</b><span>reporting</span></div></div>
    <div class="who">${esc(L.name)} <span style="font-weight:500;opacity:.8;font-size:.75em">${esc(L.party_short||L.party)}</span></div><div class="pty"></div>
    <div class="big fig num" data-count="${L.share}">${pc(L.share)}</div>
    <div class="ahead">${R2?`${(L.share-R2.share).toFixed(1)} points (${fmt(lead)} votes) ahead of ${esc(R2.name)}`:''}</div>
-   <div class="key"><span><i style="background:#5fd17a"></i>${dec} declared</span><span><i style="background:#ff8a98"></i>${prov} provisional</span><span><i style="background:rgba(255,255,255,.3)"></i>${Math.max(0,total-rep)} not yet in</span></div>`;
-  $('cands').innerHTML=C.map(c=>`<div class="cand">${av(c.id)}<div><span class="nm">${esc(c.name)}</span><span class="pt">${esc(c.party_short||c.party)}</span></div><div class="pc fig num">${pc(c.share)}</div><div class="meta"><div class="bar"><i data-w="${Math.min(100,+c.share||0)}" style="width:${Math.min(100,prevShare[c.id]==null?0:prevShare[c.id])}%;background:${col(c.colour)}"></i></div><span class="num">${fmt(c.votes)}${+c.constituencies_won?` · won ${+c.constituencies_won}`:''}</span></div></div>`).join('');
+   <div class="key"><span><i class="kd"></i>${dec} declared</span><span><i class="kp"></i>${prov} provisional</span><span><i class="kn"></i>${Math.max(0,total-rep)} not yet in</span></div>`;
+  $('cands').innerHTML=C.map(c=>`<button class="cand" data-p="${esc(c.id)}">${av(c.id)}<div><span class="nm">${esc(c.name)}</span><span class="pt">${esc(c.party_short||c.party)}</span></div><div class="pc fig num">${pc(c.share)}</div><div class="meta"><div class="bar"><i data-w="${Math.min(100,+c.share||0)}" style="width:${Math.min(100,prevShare[c.id]==null?0:prevShare[c.id])}%;background:${col(c.colour)}"></i></div><span class="num">${fmt(c.votes)}${+c.constituencies_won?` · won ${+c.constituencies_won}`:''}</span></div></button>`).join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('cands').querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
   C.forEach(c=>prevShare[c.id]=Math.min(100,+c.share||0));
   $('nstats').innerHTML=`<div class="st"><b class="num">${fmt(tot)}</b><span>votes counted</span></div><div class="st"><b class="num">${S.registered_reporting?pc(tot/S.registered_reporting*100):'–'}</b><span>turnout in reporting areas</span></div><div class="st wide"><b class="num">${fmt(S.registered)}</b><span>registered voters nationally (IEC)</span></div>`;
@@ -308,6 +318,7 @@ function show(v,fromHash){
 }
 function route(){const h=location.hash.slice(1);
   if(h.startsWith('c-')){openC(h.slice(2),true);return}
+  if(h.startsWith('p-')){openP(h.slice(2),true);return}
   if($('dlg').open)$('dlg').close();
   show(h||'national',true)}
 window.addEventListener('hashchange',route);
@@ -321,6 +332,23 @@ function openC(id,fromHash){
    `<p class="small">${c.polling_centres?fmt(c.polling_centres)+' polling centres · ':''}${c.registered?fmt(c.registered)+' registered voters (IEC)':''}</p><button class="close" data-x>Close</button>`;
   $('sheet').querySelector('[data-x]').onclick=()=>history.back();
   if(!$('dlg').open)$('dlg').showModal();
+  $('dlg').scrollTop=0;
+}
+function openP(id,fromHash){
+  const p=D&&cands[id];if(!p)return;
+  if(!fromHash){location.hash='p-'+id;return}
+  const C=(D.candidates||[]).slice().sort((a,b)=>(b.votes||0)-(a.votes||0)),rank=C.findIndex(c=>c.id===id)+1;
+  const K=(D.constituencies||[]).filter(has),lead=K.filter(c=>info(c).lead===id).sort((a,b)=>info(b).share-info(a).share);
+  const R=D.regions||[];
+  $('sheet').innerHTML=`<div class="grab"></div><div class="phead">${av(id,52)}<div><h3>${esc(p.name)}</h3><p class="small" style="margin:2px 0 0">${esc(p.party)}${p.party_short&&p.party_short!==p.party?' ('+esc(p.party_short)+')':''}</p></div></div>
+   <div class="pstats"><div class="st"><b class="num">${pc(p.share)}</b><span>${ord(rank)} of ${C.length} nationally</span></div><div class="st"><b class="num">${fmt(p.votes)}</b><span>votes so far</span></div><div class="st"><b class="num">${lead.length}/${K.length}</b><span>reporting areas where ahead</span></div></div>
+   <p class="small" style="margin:0">${+p.constituencies_won?`Won ${+p.constituencies_won} declared ${+p.constituencies_won===1?'constituency':'constituencies'}.`:'No declared constituency wins yet.'}</p>
+   <h3 class="sh">By region</h3>${R.map(r=>{const t=r.total||sum(r.votes),v=+(r.votes||{})[id]||0,top=ranked(r.votes)[0];return`<div class="row"><span>${esc(r.name)}${t&&top&&top[0]===id&&top[1]?'<span class="lead-chip">Ahead</span>':''}</span><span class="num">${t?pc(v/t*100)+' · '+fmt(v):'No results'}</span><div class="bar"><i style="width:${t?v/t*100:0}%;background:${col(p.colour)}"></i></div></div>`}).join('')}
+   <h3 class="sh">Ahead in ${lead.length} ${lead.length===1?'constituency':'constituencies'}</h3>${lead.length?lead.map(crow).join(''):'<p class="small">Not ahead in any reporting constituency yet.</p>'}
+   <button class="close" data-x>Close</button>`;
+  $('sheet').querySelector('[data-x]').onclick=()=>history.back();
+  if(!$('dlg').open)$('dlg').showModal();
+  $('dlg').scrollTop=0;
 }
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();history.back()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))history.back()});
@@ -349,6 +377,7 @@ function refresh(){busy(true);
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)});
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]');if(c){openC(c.dataset.c);return}
+  const pp=e.target.closest('[data-p]');if(pp){openP(pp.dataset.p);return}
   const t=e.target.closest('.tile');if(t){selReg=t.dataset.r;renderRegions();return}
   const f=e.target.closest('.chip');if(f){filter=f.dataset.f;renderConstituencies()}});
 $('q').addEventListener('input',renderConstituencies);
