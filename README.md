@@ -1,22 +1,25 @@
 # Gambia Decides 2026 (Android app)
 
-This app tracks results from the 2026 Gambian presidential election. It starts from The Standard's live results as of 19:51 GMT on 5 December 2026. You can then enter results for each constituency as they come in. Your entries are saved on the phone.
+This app shows live results from the 2026 Gambian presidential election on your Android phone.
 
-## Get the APK without installing anything (GitHub)
+**Results come from [The Standard](https://standard.gm/election-results).** The app reads the same public results data as The Standard's live results page. It checks for new results every minute while it's open, and whenever you tap Refresh.
 
-1. Create a new repository on github.com and upload every file in this folder, including the hidden `.github` folder. In the web uploader, drag the whole unzipped folder in.
-2. Open the **Actions** tab. The **Build APK** workflow starts by itself after the upload. If it doesn't, choose it and tap **Run workflow**.
-3. When it finishes after about 3–5 minutes, open the run and download **GambiaDecides-apk** under *Artifacts*. Unzip it to get `app-debug.apk`.
-4. On your Pixel, open the APK. Android will ask you to allow installs from that app (for example Chrome or Files). Allow it, then tap **Install**.
+**These are not official IEC results.** Provisional results come from The Standard's reporters at counting centres and may change. Final results are declared by the Independent Electoral Commission (IEC).
 
-## Or build it in Android Studio
+This app is independent. It is not made by, or affiliated with, The Standard or the IEC.
 
-Open this folder in Android Studio, let it sync, then use **Build > Build App Bundle(s) / APK(s) > Build APK(s)**, or press Run with your phone connected.
+## Download
 
-## Notes
+1. Open the [latest release](https://github.com/Esinofils/gambia-decides/releases/latest) on your Android phone.
+2. Under **Assets**, tap **GambiaDecides.apk** to download it.
+3. Open the downloaded file. If Android says your browser or Files app isn't allowed to install apps, tap **Settings**, turn on **Allow from this source**, go back, and tap **Install**. If Play Protect warns you, choose **Install anyway**. You'll see this because the app isn't from the Play Store.
 
-- The app does not update by itself. Figures change only when you enter them.
-- Kombo East and Old Yundum are read-only. The Standard published their votes only as part of the Brikama region total, so editing them would count votes twice.
-- To update the starting figures, edit `app/src/main/assets/index.html`.
-- This is a debug build, which is fine for personal use. Publishing on Google Play needs a signed release build.
-- The app is independent and is not made by The Standard or the IEC.
+The app needs Android 7.0 or newer and an internet connection. If the connection drops, it shows the last results it downloaded and labels them "Offline".
+
+## For developers
+
+- The results screen is `app/src/main/assets/index.html`.
+- The feed address is `FEED` in `app/src/main/java/gm/gambiadecides/MainActivity.java`. If The Standard moves the feed, the app shows "Offline" until that address is updated.
+- Every push to `main` builds a test APK, which you can download from the Actions tab. Publishing a GitHub release builds the APK and attaches it to that release.
+- To build locally, open this folder in Android Studio and choose **Build → Build APK(s)**.
+- Releases are signed with a temporary debug key that changes with every build. To install a newer release, people need to uninstall the old version first. Setting up a permanent signing key would remove this step.
