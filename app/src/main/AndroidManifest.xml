@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only used to load the web fonts; the app works offline with system fonts. -->
+    <!-- Used to download results from The Standard. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only used if you turn on "Notify me when a constituency is declared". -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
