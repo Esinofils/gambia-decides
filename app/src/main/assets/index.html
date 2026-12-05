@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1c8c">
+<title>Gambia Decides 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, newsroom results desk — fast to read on a phone.
+   IDEA: the river ribbon; the country as a strip of regions either side of the Gambia River.
+   PICTURE: candidate bars as the first screen, then a schematic river map of regions.
+   COLOUR and TYPE: flag blue band, red accent, green support, white ground; Archivo wide + Inter.
+   LAYOUT: single column on phones, two columns above 900px; sticky status bar. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f1e);--card:light-dark(#f4f5f9,#141a30);--ink:light-dark(#0d1020,#eef0f8);--mute:light-dark(#5a6075,#9aa1bb);--line:light-dark(#dfe2ec,#252c48);--blue:#0c1c8c;--red:#ce1126;--green:#3a7728;--river:light-dark(#bcd3f5,#1d3770)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;margin:0;line-height:1.08;text-wrap:balance}
+h2{font-size:24px;margin-bottom:12px}
+.band{padding:22px max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.small{font-size:13px;color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;padding:18px max(4vw,16px) 16px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;background:linear-gradient(#fff 0 2px,var(--red) 2px 4px,#fff 4px 5px,var(--green) 5px 7px,#fff 7px)}
+header h1{font-size:clamp(30px,7vw,46px);font-weight:900}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+.status{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:9px}
+.status b{font-family:Archivo,system-ui,sans-serif;font-stretch:112%}
+.live{color:var(--red);font-weight:700}
+</style>
+<header><div class="wrap">
+  <h1>Gambia Decides 2026</h1>
+  <p id="headline">Presidential election results</p>
+</div></header>
+<div class="status"><span class="live">● Results</span><span id="st-rep"></span><span id="st-dec"></span><span id="st-time" class="small"></span></div>
+
+<style>
+.hero{display:grid;gap:22px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.cand{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cand .nm{font-weight:600}.cand .pt{font-size:13px;color:var(--mute);margin-left:6px}
+.cand .pc{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;font-size:22px;text-align:right}
+.bar{grid-column:1/-1;height:12px;background:var(--card);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.cand .meta{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.lead-tag{background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-content:start}
+.stat{background:var(--card);border-radius:12px;padding:14px}
+.stat b{display:block;font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-size:clamp(24px,6vw,32px);font-weight:800}
+</style>
+<section class="band"><div class="wrap hero">
+  <div><h2>National vote so far</h2><div id="cands"></div></div>
+  <div class="stats" id="stats"></div>
+</div></section>
+
+<style>
+.map{position:relative;display:grid;gap:8px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"ker ker ker ker jan bas" "ban kan bri man jan bas";padding:6px 0}
+.map::before{content:"";position:absolute;left:-2%;right:-2%;top:50%;height:16px;margin-top:-8px;background:var(--river);border-radius:8px;z-index:0}
+.tile{position:relative;z-index:1;border:0;border-top:6px solid var(--line);background:var(--card);border-radius:10px;padding:8px;min-height:76px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+.tile.on{outline:3px solid var(--ink)}
+.tile .rn{font-weight:600;font-size:13px;line-height:1.2;overflow-wrap:anywhere}.tile .rc{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:18px}
+@media(max-width:600px){.map{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"ker ker ker" "ban kan bri" "man jan bas"}.map::before{display:none}}
+.reg{margin-top:14px;background:var(--card);border-radius:12px;padding:14px}
+.reg .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:5px 0;font-size:15px}
+.reg .row .bar{height:7px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>By region</h2>
+  <p class="small" style="margin:-6px 0 10px">Schematic map along the river, not to scale. Tap a region.</p>
+  <div class="map" id="map"></div>
+  <div class="reg" id="reg"></div>
+</div></section>
+
+<style>
+.strip{display:grid;gap:12px}
+.strip h3{font-size:14px;font-stretch:100%;margin-bottom:6px;color:var(--mute)}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:11px;font-weight:700;padding:0;color:var(--ink)}
+.dot.has{color:#fff;border:0}
+.prov{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.38) 0 5px,transparent 5px 10px)!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>All 53 constituencies</h2>
+  <p class="small" style="margin:-6px 0 10px">Coloured by who is ahead. Striped means provisional. Tap one to see it or enter its result.</p>
+  <div class="strip" id="strip"></div>
+  <div class="legend" id="legend"></div>
+</div></section>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters select,.filters input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;flex:1 1 150px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+td.r,th.r{text-align:right}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
+.pill{font-size:12px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.p-decl{background:var(--green);color:#fff}.p-prov{background:light-dark(#fde7ea,#4a1520);color:light-dark(#9b0d1e,#ffb3bd)}.p-none{color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Results by constituency</h2>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search constituency" aria-label="Search constituency">
+    <select id="fr" aria-label="Region"></select>
+    <select id="fs" aria-label="Status"><option value="">All results</option><option value="decl">Declared</option><option value="prov">Provisional</option><option value="none">No result yet</option></select>
+  </div>
+  <p class="small" id="count"></p>
+  <table class="stack"><thead><tr><th>Constituency</th><th>Region</th><th>Leading</th><th class="r">Share</th><th class="r">Margin</th><th>Result</th><th>Time</th></tr></thead><tbody id="tb"></tbody></table>
+</div></section>
+
+<style>
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.feed time{font-family:Archivo,system-ui,sans-serif;font-weight:800;font-size:18px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Latest results</h2>
+  <ul class="feed" id="feed"></ul>
+</div></section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font:13px/1.4 ui-monospace,monospace}
+footer{background:var(--blue);color:#dfe3ff;font-size:13px}
+footer a{color:#fff}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Your data</h2>
+  <p class="small" style="margin-top:-6px">Results you enter are saved on this phone only. Use Copy to back them up or move them to another phone, and Import to load them back.</p>
+  <div class="tools"><button id="bCopy">Copy my results</button><button id="bImp">Import</button><button id="bReset">Clear my results</button></div>
+  <div id="impBox" hidden style="margin-top:10px"><textarea id="impTxt" placeholder="Paste copied results here"></textarea><div class="tools" style="margin-top:8px"><button class="pri" id="bImpGo">Load</button><button id="bImpX">Cancel</button></div></div>
+  <p class="small" id="toolMsg" role="status"></p>
+</div></section>
+<footer class="band"><div class="wrap">
+  <p>Starting figures: <a href="https://standard.gm/election-results">The Standard's live results page</a>, as of 19:51 GMT on 5 December 2026. Provisional figures come from Standard reporters at counting centres and may change. Final results are those declared by the Independent Electoral Commission (IEC). Registered voters are from the IEC register.</p>
+  <p>This app is independent and is not made by The Standard or the IEC. It does not update by itself: figures change only when you enter them. Candidate colours are this app's own.</p>
+</div></footer>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,10,30,.55)}
+.dlg{padding:18px}.dlg h3{font-size:24px;margin-bottom:4px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:8px;align-items:center;margin:12px 0}
+.fgrid input,.fgrid select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 10px;width:100%}
+.fgrid input[type=number]{text-align:right}
+.err{color:var(--red);font-size:14px}
+</style>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+{
+const C=[
+ {n:'A.N.M. Ousainu Darboe',p:'UDP',c:'#c98a00'},
+ {n:'Adama Barrow',p:'NPP',c:'#2557c7'},
+ {n:'Almameh Gibba',p:'Independent',c:'#7a4fa3'},
+ {n:'Talib Ahmed Bensouda',p:'UNITE',c:'#0f8a6e'},
+ {n:'Lamin J. Darbo',p:'Independent',c:'#c2410c'},
+ {n:'Ebrima Tabora Manneh',p:'PAP',c:'#6b7280'},
+ {n:'Isatou Touray',p:'Independent',c:'#a3195b'}];
+const REG=[
+ ['Banjul','ban',['Banjul Central','Banjul North','Banjul South']],
+ ['Kanifing','kan',['Bakau','Bundung Kaba Kunda','Jeshwang','Latrikunda Sabiji','Serekunda','Serekunda West','Tallinding Kunjang']],
+ ['Brikama','bri',['Brikama North','Brikama South','Busumbala','Foni Bintang','Foni Bondali','Foni Brefet','Foni Jarrol','Foni Kansala','Kombo East','Kombo South','Old Yundum','Sanneh Mentereng']],
+ ['Kerewan','ker',['Central Badibu','Illiasa','Jokadu','Lower Badibu','Lower Nuimi','Sabach Sanjal','Upper Nuimi']],
+ ['Mansakonko','man',['Jarra Central','Jarra East','Jarra West','Kiang Central','Kiang East','Kiang West']],
+ ['Janjanbureh','jan',['Janjanbureh','Lower Fuladu West','Lower Saloum','Niamina Dankunku','Niamina East','Niamina West','Niani','Nianija','Sami','Upper Fuladu West','Upper Saloum']],
+ ['Basse','bas',['Basse','Jimara','Kantora','Sandu','Tumana','Wuli East','Wuli West']]];
+const REGISTERED=1146474, SNAP_TIME='19:51', KEY='gd2026-results';
+// Snapshot from The Standard, 19:51 GMT 5 Dec 2026.
+// Kombo East and Old Yundum were only published together as the Brikama region total.
+const BRIKAMA_SNAP=[3215,1036,829,331,25,8,2];
+const SNAP={
+ 'Kombo East':{st:'prov',lead:0,share:50.9,margin:24.5,t:'19:35',note:'Partial: 1 stream at Faraba Bantaba',fixed:1},
+ 'Old Yundum':{st:'prov',lead:0,share:59.8,margin:41.6,t:'19:35',note:'Partial: 2 of 15 polling centres (New Yundum)',fixed:1},
+ 'Lower Nuimi':{st:'prov',v:[704,476,40,229,16,13,4],t:'19:35',note:'Partial: 1 of 29 polling centres (Essau)'}};
+const ALL=[];REG.forEach(([r,k,cs])=>cs.forEach(c=>ALL.push({c,r})));
+let mine={};try{mine=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){mine={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt=n=>n.toLocaleString('en-GB');const pc=x=>(Math.round(x*10)/10).toFixed(1)+'%';
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const $=id=>document.getElementById(id);
+
+function res(c){ // merged result for a constituency, or null
+  const m=mine[c], s=SNAP[c];
+  const r=m||s; if(!r)return null;
+  if(r.v){const tot=sum(r.v);const o=r.v.map((x,i)=>[x,i]).sort((a,b)=>b[0]-a[0]);
+    return{...r,tot,lead:o[0][1],share:tot?o[0][0]/tot*100:0,margin:tot?(o[0][0]-o[1][0])/tot*100:0,own:!!m}}
+  return{...r,own:false};
+}
+function regionVotes(r){
+  const v=C.map(()=>0);
+  if(r==='Brikama')BRIKAMA_SNAP.forEach((x,i)=>v[i]+=x);
+  REG.find(x=>x[0]===r)[2].forEach(c=>{const q=res(c);if(q&&q.v)q.v.forEach((x,i)=>v[i]+=x)});
+  return v;
+}
+function national(){const v=C.map(()=>0);REG.forEach(([r])=>regionVotes(r).forEach((x,i)=>v[i]+=x));return v}
+const tag=s=>s==='decl'?'<span class="pill p-decl">Declared</span>':s==='prov'?'<span class="pill p-prov">Provisional</span>':'<span class="pill p-none">No result yet</span>';
+const swatch=(r,cls='')=>r?`background:${C[r.lead].c}`:'';
+
+let selReg='Brikama';
+function render(){
+  const v=national(),tot=sum(v),order=v.map((x,i)=>i).sort((a,b)=>v[b]-v[a]);
+  const rs=ALL.map(x=>({...x,q:res(x.c)}));
+  const rep=rs.filter(x=>x.q).length, dec=rs.filter(x=>x.q&&x.q.st==='decl').length, prov=rep-dec;
+  const won=C.map(()=>0);rs.forEach(x=>{if(x.q&&x.q.st==='decl')won[x.q.lead]++});
+  const L=order[0];
+  $('headline').textContent=tot?`${C[L].n} leads as ${rep} of 53 constituencies report`:'Waiting for the first results';
+  $('st-rep').innerHTML=`<b>${rep}</b> of 53 reporting`;
+  $('st-dec').textContent=`${dec} declared · ${prov} provisional`;
+  const latest=Object.values(mine).map(m=>m.t).sort().pop();
+  $('st-time').textContent=latest&&latest>SNAP_TIME?`Last entry ${latest}`:`Snapshot ${SNAP_TIME} GMT`;
+  $('cands').innerHTML=order.map((i,k)=>`<div class="cand"><div><span class="nm">${esc(C[i].n)}</span><span class="pt">${esc(C[i].p)}</span>${k===0&&tot?'<span class="lead-tag">Leading</span>':''}</div><div class="pc num">${tot?pc(v[i]/tot*100):'–'}</div><div class="bar"><i style="width:${tot?v[i]/tot*100:0}%;background:${C[i].c}"></i></div><div class="meta num">${fmt(v[i])} votes · ${won[i]} ${won[i]===1?"constituency":"constituencies"} declared won</div></div>`).join('');
+  $('stats').innerHTML=`<div class="stat"><b class="num">${fmt(tot)}</b>Votes counted</div><div class="stat"><b class="num">${fmt(REGISTERED)}</b>Registered voters nationally (IEC)</div><div class="stat"><b class="num">${rep}/53</b>Constituencies reporting</div><div class="stat"><b class="num">${pc(tot/REGISTERED*100)}</b>Counted votes as share of all registered voters</div>`;
+  // map
+  $('map').innerHTML=REG.map(([r,k,cs])=>{const rv=regionVotes(r),t=sum(rv),n=cs.filter(c=>res(c)).length;const li=t?rv.indexOf(Math.max(...rv)):-1;
+    return`<button class="tile${r===selReg?' on':''}" style="grid-area:${k};${li>=0?'border-top-color:'+C[li].c:''}" data-r="${r}" aria-pressed="${r===selReg}"><span class="rn">${r}</span><span class="rc num">${n}/${cs.length}</span></button>`}).join('');
+  const rv=regionVotes(selReg),rt=sum(rv),cs=REG.find(x=>x[0]===selReg)[2];
+  $('reg').innerHTML=`<h3 style="font-size:20px">${selReg}</h3><p class="small" style="margin:2px 0 8px">${cs.filter(c=>res(c)).length} of ${cs.length} constituencies reporting · ${fmt(rt)} votes</p>`+
+    (rt?rv.map((x,i)=>i).sort((a,b)=>rv[b]-rv[a]).map(i=>`<div class="row"><span>${esc(C[i].n)} <span class="small">${esc(C[i].p)}</span></span><span class="num">${pc(rv[i]/rt*100)} · ${fmt(rv[i])}</span><div class="bar"><i style="width:${rv[i]/rt*100}%;background:${C[i].c}"></i></div></div>`).join(''):'<p class="small">No results yet in this region.</p>');
+  // strip
+  $('strip').innerHTML=REG.map(([r,k,cs])=>`<div><h3>${r.toUpperCase()} ${cs.filter(c=>res(c)).length}/${cs.length}</h3><div class="dots">${cs.map(c=>{const q=res(c);const ab=c.split(' ').map(w=>w[0]).join('').slice(0,3);
+    return`<button class="dot${q?' has':''}${q&&q.st==='prov'?' prov':''}" style="${swatch(q)}" data-c="${esc(c)}" title="${esc(c)}" aria-label="${esc(c)}${q?', '+esc(C[q.lead].n)+' ahead':', no result yet'}">${ab}</button>`}).join('')}</div></div>`).join('');
+  $('legend').innerHTML=C.map(c=>`<span style="--c:${c.c}">${esc(c.n)}</span>`).join('');
+  // table
+  const qs=$('q').value.trim().toLowerCase(),fr=$('fr').value,fs=$('fs').value;
+  const rows=rs.filter(x=>(!qs||x.c.toLowerCase().includes(qs))&&(!fr||x.r===fr)&&(!fs||(fs==='none'?!x.q:x.q&&x.q.st===fs)))
+    .sort((a,b)=>(!!b.q-!!a.q)||((b.q&&b.q.t||'').localeCompare(a.q&&a.q.t||''))||a.c.localeCompare(b.c));
+  $('count').textContent=`${rows.length} of 53 shown`;
+  $('tb').innerHTML=rows.map(x=>{const q=x.q;return`<tr data-c="${esc(x.c)}" tabindex="0"><td><b>${esc(x.c)}</b>${q&&q.note?`<br><span class="small">${esc(q.note)}</span>`:''}</td><td>${x.r}</td><td>${q?esc(C[q.lead].n):''}</td><td class="r num">${q?pc(q.share):''}</td><td class="r num">${q&&q.margin!=null?pc(q.margin):''}</td><td>${tag(q&&q.st)}</td><td class="num">${q?esc(q.t):''}</td></tr>`}).join('');
+  // feed
+  const items=rs.filter(x=>x.q).sort((a,b)=>b.q.t.localeCompare(a.q.t));
+  $('feed').innerHTML=items.length?items.map(x=>`<li><time>${esc(x.q.t)}</time><div><b>${esc(x.c)}</b> ${x.q.st==='decl'?'declared':'provisional'} result. ${esc(C[x.q.lead].n)} ahead with ${pc(x.q.share)}. ${tag(x.q.st)}${x.q.note?`<br><span class="small">${esc(x.q.note)}</span>`:''}${x.q.own?'<br><span class="small">Entered on this phone</span>':''}</div></li>`).join(''):'<li><span></span><span class="small">No results yet.</span></li>';
+}
+
+function openC(c){
+  const q=res(c), r=ALL.find(x=>x.c===c).r, d=$('dlgBody');
+  if(q&&q.fixed){
+    d.innerHTML=`<h3>${esc(c)}</h3><p class="small">${r} region · ${tag(q.st)} · ${esc(q.t)}</p><p>${esc(C[q.lead].n)} ahead with <b>${pc(q.share)}</b>, a margin of ${pc(q.margin)}.</p><p class="small">${esc(q.note)}</p><p class="small">The Standard published this result's candidate votes only as part of the Brikama region total, so it can't be edited here without counting votes twice.</p><div class="tools"><button class="pri" data-x>Close</button></div>`;
+  } else {
+    const v=q&&q.v||C.map(()=>'');
+    d.innerHTML=`<h3>${esc(c)}</h3><p class="small">${r} region · ${q?tag(q.st)+' · '+esc(q.t):'No result yet'}${q&&!q.own?' · from The Standard snapshot':''}</p>
+    <form id="ef"><div class="fgrid">${C.map((k,i)=>`<label for="v${i}">${esc(k.n)} <span class="small">${esc(k.p)}</span></label><input id="v${i}" type="number" inputmode="numeric" min="0" step="1" value="${v[i]}">`).join('')}
+    <label for="est">Result type</label><select id="est"><option value="prov">Provisional</option><option value="decl"${q&&q.st==='decl'?' selected':''}>Declared by IEC</option></select></div>
+    <label for="enote" class="small">Note (optional)</label><input id="enote" style="width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 10px;margin:4px 0 10px" value="${q&&q.note?esc(q.note):''}" placeholder="e.g. 12 of 15 polling centres">
+    <p class="err" id="eerr" role="alert"></p>
+    <div class="tools"><button class="pri" type="submit">Save result</button>${q&&q.own?'<button type="button" id="edel">Remove my entry</button>':''}<button type="button" data-x>Cancel</button></div></form>`;
+    $('ef').onsubmit=e=>{e.preventDefault();const nv=C.map((_,i)=>Math.max(0,Math.floor(+$('v'+i).value||0)));
+      if(!sum(nv)){$('eerr').textContent='Enter at least one candidate\'s votes.';return}
+      const n=new Date();mine[c]={v:nv,st:$('est').value,note:$('enote').value.trim().slice(0,140),t:String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+      save();$('dlg').close();render()};
+    if($('edel'))$('edel').onclick=()=>{delete mine[c];save();$('dlg').close();render()};
+  }
+  d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>$('dlg').close());
+  $('dlg').showModal();
+}
+
+$('fr').innerHTML='<option value="">All regions</option>'+REG.map(r=>`<option>${r[0]}</option>`).join('');
+['q','fr','fs'].forEach(id=>$(id).addEventListener('input',render));
+document.addEventListener('click',e=>{const t=e.target.closest('[data-c]');if(t){openC(t.dataset.c);return}
+  const m=e.target.closest('.tile');if(m){selReg=m.dataset.r;render()}});
+$('tb').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-c]');if(t)openC(t.dataset.c)}});
+const msg=t=>{$('toolMsg').textContent=t};
+$('bCopy').onclick=async()=>{const s=JSON.stringify(mine);try{await navigator.clipboard.writeText(s);msg(`Copied ${Object.keys(mine).length} result(s).`)}catch(e){$('impBox').hidden=false;$('impTxt').value=s;$('impTxt').select();msg('Copy the text in the box.')}};
+$('bImp').onclick=()=>{$('impBox').hidden=false;$('impTxt').value='';$('impTxt').focus()};
+$('bImpX').onclick=()=>{$('impBox').hidden=true};
+$('bImpGo').onclick=()=>{try{const o=JSON.parse($('impTxt').value);let n=0;
+  for(const[k,r]of Object.entries(o)){if(!ALL.some(x=>x.c===k)||SNAP[k]&&SNAP[k].fixed||!Array.isArray(r.v)||r.v.length!==C.length)continue;
+    mine[k]={v:r.v.map(x=>Math.max(0,Math.floor(+x||0))),st:r.st==='decl'?'decl':'prov',note:String(r.note||'').slice(0,140),t:/^\d\d:\d\d$/.test(r.t)?r.t:'00:00'};n++}
+  save();render();$('impBox').hidden=true;msg(`Loaded ${n} result(s).`)}catch(e){msg('That text isn\'t valid copied results.')}};
+let armed=false;$('bReset').onclick=()=>{if(!armed){armed=true;$('bReset').textContent='Tap again to clear';setTimeout(()=>{armed=false;$('bReset').textContent='Clear my results'},4000);return}
+  mine={};save();armed=false;$('bReset').textContent='Clear my results';render();msg('Your entries were cleared. The 19:51 snapshot remains.')};
+render();
+}
+</script>
+</body>
+</html>
