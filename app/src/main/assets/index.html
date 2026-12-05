@@ -117,11 +117,26 @@ header h1{font-size:21px;font-weight:850}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:6px 0;font-size:15px}
 .row .bar{grid-column:1/-1;height:6px;background:var(--bg)}
 .sub{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.gmap svg{display:block;width:100%;height:auto}
+.gmap .rg{cursor:pointer}
+.gmap .rg rect{stroke:var(--bg);stroke-width:2}
+.gmap .rg.on rect{stroke:var(--ink);stroke-width:3}
+.gmap text{font:600 12.5px Inter,system-ui,sans-serif;pointer-events:none}
+.gmap .cnt2{font-weight:800;font-family:Archivo,system-ui,sans-serif}
+.gmap .riv{fill:none;stroke:var(--river);stroke-width:10;stroke-linecap:round}
+.gmap .sea{fill:var(--mute);font-weight:400;font-size:9px}
+.rlink{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 0;font-size:15px;color:inherit}
+.rlink .go{color:var(--blue);font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.rlink .go{color:#8fa4ff}}
+.linkbtn{border:0;background:none;padding:0;color:var(--blue);font:inherit;text-decoration:underline}
+@media (prefers-color-scheme:dark){.linkbtn{color:#8fa4ff}}
 </style>
 <section class="view" id="v-regions" aria-label="Regions">
   <div class="wrap">
     <h2>By region</h2>
-    <p class="small" style="margin:-4px 0 10px">Coloured by who is ahead. Tap a region for its results.</p>
+    <p class="small" style="margin:-4px 0 10px">Coloured by who is ahead. Tap a region on the map or below to see its results.</p>
+    <div class="gmap" id="gmap"></div>
+    <p class="small" style="margin:4px 0 12px">Schematic map, not to scale: north bank above the river, south bank below.</p>
     <div class="map" id="map"></div>
     <div class="rdet" id="rdet"></div>
   </div>
@@ -268,6 +283,10 @@ function renderRegions(){
   if(!selReg||!R.some(r=>r.id===selReg))selReg=(R.find(r=>r.reporting)||R[0]||{}).id;
   $('map').innerHTML=R.map(r=>{const top=ranked(r.votes)[0];const c=top&&top[1]?cands[top[0]]:null;
     return`<button class="tile${r.id===selReg?' on':''}" style="${AREA[r.id]?'grid-area:'+AREA[r.id]+';':''}${c?'border-top-color:'+col(c.colour):''}" data-r="${esc(r.id)}" aria-pressed="${r.id===selReg}"><span class="rn">${esc(r.name)}</span><span class="rl">${c?esc(surname(c.name))+' ahead':'No results yet'}</span><span class="rc num">${+r.reporting||0}/${+r.constituencies||0}</span></button>`}).join('');
+  const SH={kerewan:[[56,16,170,60]],banjul:[[0,94,56,27]],kanifing:[[0,123,56,31]],brikama:[[58,94,102,60]],mansakonko:[[162,94,64,60]],janjanbureh:[[228,16,98,60],[228,94,98,60]],basse:[[328,16,72,60],[328,94,72,60]]};
+  $('gmap').innerHTML=`<svg viewBox="0 0 400 170" role="group" aria-label="Schematic map of regions"><path class="riv" d="M2,85 C70,78 130,92 200,85 S330,79 398,86"/><text class="sea" x="4" y="40">Atlantic</text><text class="sea" x="4" y="52">Ocean</text>${R.map(r=>{const b=SH[r.id];if(!b)return'';const top=ranked(r.votes)[0];const c=top&&top[1]?cands[top[0]]:null;const fill=c?col(c.colour):'var(--card)';const tc=c?textOn(col(c.colour)):'var(--mute)';const f=b[0],small=f[3]<40;
+    const lbl=small?`<text x="${f[0]+f[2]/2}" y="${f[1]+f[3]/2+3.5}" text-anchor="middle" fill="${tc}" style="font-size:9px">${esc(r.name)} <tspan class="cnt2">${+r.reporting||0}/${+r.constituencies||0}</tspan></text>`:`<text x="${f[0]+f[2]/2}" y="${f[1]+f[3]/2-3}" text-anchor="middle" fill="${tc}" style="font-size:${Math.min(12.5,(f[2]-8)/(String(r.name).length*.6)).toFixed(1)}px">${esc(r.name)}</text><text class="cnt2" x="${f[0]+f[2]/2}" y="${f[1]+f[3]/2+13}" text-anchor="middle" fill="${tc}">${+r.reporting||0}/${+r.constituencies||0}</text>`;
+    return`<g class="rg${r.id===selReg?' on':''}" data-r="${esc(r.id)}" role="button" aria-label="${esc(r.name)}${c?', '+esc(c.name)+' ahead':''}">${b.map(x=>`<rect x="${x[0]}" y="${x[1]}" width="${x[2]}" height="${x[3]}" rx="6" fill="${fill}"/>`).join('')}${lbl}</g>`}).join('')}</svg>`;
   const r=R.find(x=>x.id===selReg);if(!r){$('rdet').innerHTML='';return}
   const rt=r.total||sum(r.votes),cs=K.filter(c=>c.region===r.id);
   $('rdet').innerHTML=`<h3 style="font-size:20px">${esc(r.name)}</h3><p class="small" style="margin:2px 0 8px">${+r.reporting||0} of ${+r.constituencies||0} constituencies reporting · ${fmt(rt)} votes</p>`+
@@ -327,7 +346,7 @@ function openC(id,fromHash){
   const c=(D&&D.constituencies||[]).find(x=>x.id===id);if(!c)return;
   if(!fromHash){location.hash='c-'+id;return}
   const R=D.regions||[],rn=(R.find(x=>x.id===c.region)||{}).name||c.region,ok=has(c),i=ok?info(c):null;
-  $('sheet').innerHTML=`<div class="grab"></div><h3>${esc(c.name)}</h3><p class="small" style="margin:4px 0 10px">${esc(rn)} region · ${tag(ok&&c.status)}${ok?' · '+hm(c.updated_at):''}</p>`+
+  $('sheet').innerHTML=`<div class="grab"></div><h3>${esc(c.name)}</h3><p class="small" style="margin:4px 0 10px"><button class="linkbtn" data-goreg="${esc(c.region)}">${esc(rn)} region</button> · ${tag(ok&&c.status)}${ok?' · '+hm(c.updated_at):''}</p>`+
    (ok?`${c.note?`<p class="small" style="margin:-4px 0 8px">${esc(c.note)}</p>`:''}${i.r.map(([cid,v])=>`<div class="row"><span>${esc(nm(cid))}</span><span class="num">${pc(i.t?v/i.t*100:0)} · ${fmt(v)}</span><div class="bar"><i style="width:${i.t?v/i.t*100:0}%;background:${col(cands[cid]&&cands[cid].colour)}"></i></div></div>`).join('')}<p class="small">${fmt(i.t)} votes counted${c.registered?` of ${fmt(c.registered)} registered (${pc(i.turn)} so far)`:''}. Margin ${pc(i.margin)}.</p>`:`<p>No result yet.</p>`)+
    `<p class="small">${c.polling_centres?fmt(c.polling_centres)+' polling centres · ':''}${c.registered?fmt(c.registered)+' registered voters (IEC)':''}</p><button class="close" data-x>Close</button>`;
   $('sheet').querySelector('[data-x]').onclick=()=>history.back();
@@ -343,13 +362,20 @@ function openP(id,fromHash){
   $('sheet').innerHTML=`<div class="grab"></div><div class="phead">${av(id,52)}<div><h3>${esc(p.name)}</h3><p class="small" style="margin:2px 0 0">${esc(p.party)}${p.party_short&&p.party_short!==p.party?' ('+esc(p.party_short)+')':''}</p></div></div>
    <div class="pstats"><div class="st"><b class="num">${pc(p.share)}</b><span>${ord(rank)} of ${C.length} nationally</span></div><div class="st"><b class="num">${fmt(p.votes)}</b><span>votes so far</span></div><div class="st"><b class="num">${lead.length}/${K.length}</b><span>reporting areas where ahead</span></div></div>
    <p class="small" style="margin:0">${+p.constituencies_won?`Won ${+p.constituencies_won} declared ${+p.constituencies_won===1?'constituency':'constituencies'}.`:'No declared constituency wins yet.'}</p>
-   <h3 class="sh">By region</h3>${R.map(r=>{const t=r.total||sum(r.votes),v=+(r.votes||{})[id]||0,top=ranked(r.votes)[0];return`<div class="row"><span>${esc(r.name)}${t&&top&&top[0]===id&&top[1]?'<span class="lead-chip">Ahead</span>':''}</span><span class="num">${t?pc(v/t*100)+' · '+fmt(v):'No results'}</span><div class="bar"><i style="width:${t?v/t*100:0}%;background:${col(p.colour)}"></i></div></div>`}).join('')}
+   <h3 class="sh">By region</h3>${R.map(r=>{const t=r.total||sum(r.votes),v=+(r.votes||{})[id]||0,top=ranked(r.votes)[0];return`<button class="rlink" data-goreg="${esc(r.id)}"><span class="row" style="padding:0"><span>${esc(r.name)}${t&&top&&top[0]===id&&top[1]?'<span class="lead-chip">Ahead</span>':''}<span class="go">Region results ›</span></span><span class="num">${t?pc(v/t*100)+' · '+fmt(v):'No results'}</span><span class="bar" style="display:block"><i style="width:${t?v/t*100:0}%;background:${col(p.colour)}"></i></span></span></button>`}).join('')}
    <h3 class="sh">Ahead in ${lead.length} ${lead.length===1?'constituency':'constituencies'}</h3>${lead.length?lead.map(crow).join(''):'<p class="small">Not ahead in any reporting constituency yet.</p>'}
    <button class="close" data-x>Close</button>`;
   $('sheet').querySelector('[data-x]').onclick=()=>history.back();
   if(!$('dlg').open)$('dlg').showModal();
   $('dlg').scrollTop=0;
 }
+function showDet(){const d=$('rdet');const y=d.getBoundingClientRect().top+scrollY-(document.querySelector('header').offsetHeight+8);scrollTo({top:y,behavior:'smooth'})}
+function goReg(id){selReg=id;renderRegions();if($('dlg').open){location.replace('#regions')}else{show('regions')}setTimeout(showDet,80)}
+// drag a panel down to close it
+{const dlg=$('dlg');let sy=null,dy=0;
+ dlg.addEventListener('touchstart',e=>{if(dlg.scrollTop<=0){sy=e.touches[0].clientY;dy=0}else sy=null},{passive:true});
+ dlg.addEventListener('touchmove',e=>{if(sy==null)return;dy=e.touches[0].clientY-sy;if(dy>0){dlg.style.transition='none';dlg.style.transform=`translateY(${dy}px)`}},{passive:true});
+ dlg.addEventListener('touchend',()=>{if(sy==null)return;sy=null;dlg.style.transition='transform .2s';if(dy>90){dlg.style.transform='translateY(100%)';setTimeout(()=>{history.back();setTimeout(()=>{dlg.style.transform='';dlg.style.transition=''},50)},180)}else dlg.style.transform='';dy=0});}
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();history.back()});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))history.back()});
 
@@ -378,7 +404,8 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]');if(c){openC(c.dataset.c);return}
   const pp=e.target.closest('[data-p]');if(pp){openP(pp.dataset.p);return}
-  const t=e.target.closest('.tile');if(t){selReg=t.dataset.r;renderRegions();return}
+  const g=e.target.closest('[data-goreg]');if(g){goReg(g.dataset.goreg);return}
+  const t=e.target.closest('.tile,.rg');if(t){selReg=t.dataset.r;renderRegions();showDet();return}
   const f=e.target.closest('.chip');if(f){filter=f.dataset.f;renderConstituencies()}});
 $('q').addEventListener('input',renderConstituencies);
 $('bRef').onclick=refresh;
