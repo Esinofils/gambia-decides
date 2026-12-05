@@ -107,24 +107,31 @@ header h1{font-size:21px;font-weight:850}
 </section>
 
 <style>
-.map{position:relative;display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"ker ker ker" "ban kan bri" "man jan bas"}
-.tile{border:0;border-top:6px solid var(--line);background:var(--card);border-radius:12px;padding:9px;min-height:74px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+.map{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{border:0;border-left:6px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;min-height:58px;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:0 8px}
+.tile.all{background:none;border:1px dashed var(--line);border-left:6px solid var(--line)}
 .tile.on{outline:3px solid var(--ink);outline-offset:-1px}
-.tile .rn{font-weight:600;font-size:13px;line-height:1.2;overflow-wrap:anywhere}.tile .rc{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;font-size:18px}
-.tile .rl{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:560px){.map{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"ker ker ker ker jan bas" "ban kan bri man jan bas"}.map::before{content:"";position:absolute;left:-1%;right:-1%;top:50%;height:14px;margin-top:-7px;background:var(--river);border-radius:7px}.tile{position:relative}}
+.tile .rn{font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere}.tile .rc{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;font-size:18px;grid-row:1/3;grid-column:2}
+.tile .rl{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;grid-column:1}
+
 .rdet{margin-top:14px;background:var(--card);border-radius:14px;padding:14px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:6px 0;font-size:15px}
 .row .bar{grid-column:1/-1;height:6px;background:var(--bg)}
 .sub{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .gmap svg{display:block;width:100%;height:auto}
+#mapfull{position:fixed;inset:0;z-index:40;background:var(--bg)}
+#mapBody{position:absolute;left:50%;top:50%}
+#mapBody svg{display:block}
+#mapBody svg{width:auto}
 .gmap .rg{cursor:pointer}
-.gmap .rg rect{stroke:var(--bg);stroke-width:2}
-.gmap .rg.on rect{stroke:var(--ink);stroke-width:3}
-.gmap text{font:600 12.5px Inter,system-ui,sans-serif;pointer-events:none}
-.gmap .cnt2{font-weight:800;font-family:Archivo,system-ui,sans-serif}
-.gmap .riv{fill:none;stroke:var(--river);stroke-width:10;stroke-linecap:round}
-.gmap .sea{fill:var(--mute);font-weight:400;font-size:9px}
+.gmap .rg path{stroke:var(--bg);stroke-width:.7;stroke-linejoin:round}
+.gmap .rg.on path{stroke:var(--ink);stroke-width:1.8}
+.gmap text{font:600 10.5px Inter,system-ui,sans-serif;fill:var(--ink)}
+.gmap text.sel{font-weight:800;text-decoration:underline}
+.gmap .cnt2{font-weight:800;font-family:Archivo,system-ui,sans-serif;fill:var(--mute)}
+.gmap .lead{stroke:var(--mute);stroke-width:.6}
+.gmap .dot{fill:var(--ink)}
+.gmap .sea{fill:var(--mute);font-weight:500;font-size:8px;letter-spacing:.2em;opacity:.6}
 .rlink{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 0;font-size:15px;color:inherit}
 .rlink .go{color:var(--blue);font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}
 @media (prefers-color-scheme:dark){.rlink .go{color:#8fa4ff}}
@@ -134,9 +141,10 @@ header h1{font-size:21px;font-weight:850}
 <section class="view" id="v-regions" aria-label="Regions">
   <div class="wrap">
     <h2>By region</h2>
-    <p class="small" style="margin:-4px 0 10px">Coloured by who is ahead. Tap a region on the map or below to see its results.</p>
+    <p class="small" style="margin:-4px 0 10px">Coloured by who is ahead. Tap a region on the map or a box below to see its results.</p>
     <div class="gmap" id="gmap"></div>
-    <p class="small" style="margin:4px 0 12px">Schematic map, not to scale: north bank above the river, south bank below.</p>
+    <button class="chip" id="bBig" style="margin-top:6px">Enlarge map</button>
+    <p class="small" style="margin:8px 0 12px">The River Gambia runs west to east between the north and south banks. Banjul and Kanifing are very small, so use the boxes below to pick them. Boxes are in order from west to east. Boundaries: geoBoundaries / World Bank (CC BY 4.0).</p>
     <div class="map" id="map"></div>
     <div class="rdet" id="rdet"></div>
   </div>
@@ -174,6 +182,8 @@ details.grp[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 
 <style>
 .feed{list-style:none;margin:0;padding:0}
+.notif{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:12px;padding:12px;margin:0 0 12px;cursor:pointer}
+.notif input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue)}
 .feed li{border-bottom:1px solid var(--line)}
 .feed button{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:2px 12px;width:100%;text-align:left;border:0;background:none;padding:12px 6px;border-radius:10px}
 .feed time{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;font-size:18px;grid-row:1/4}
@@ -187,6 +197,7 @@ details.grp[open] summary::after{transform:rotate(-135deg);margin-bottom:-2px}
 <section class="view" id="v-latest" aria-label="Latest results">
   <div class="wrap">
     <h2>Latest results</h2>
+    <label class="notif" id="notif" hidden><input type="checkbox" id="notifOn"><span><b>Notify me when a constituency is declared</b><br><span class="small">Checks about every 15 minutes, even when the app is closed. Only results declared by the IEC trigger a notification.</span></span></label>
     <p class="small" style="margin:-4px 0 6px">The 12 most recent, newest first.</p>
     <ul class="feed" id="feed"></ul>
   </div>
@@ -223,6 +234,7 @@ dialog::backdrop{background:rgba(5,10,30,.5)}
 .sheet h3{font-size:24px}
 .close{width:100%;min-height:48px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:700;margin-top:12px}
 </style>
+<div id="mapfull" hidden><button class="close" id="bMapX" style="position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:auto;z-index:2">Close map</button><p class="small" id="mapHint" style="position:absolute;top:12px;left:16px;right:16px;margin:0;text-align:center">Turn your phone sideways to read the map. Tap a region for its results.</p><div id="mapBody" class="gmap"></div></div>
 <dialog id="dlg" aria-label="Constituency result"><div class="sheet" id="sheet"></div></dialog>
 
 <script>
@@ -230,6 +242,8 @@ dialog::backdrop{background:rgba(5,10,30,.5)}
 const FEED='https://standard.gm/wp-content/uploads/standard-elections/results.json';
 const AREA={banjul:'ban',kanifing:'kan',brikama:'bri',kerewan:'ker',mansakonko:'man',janjanbureh:'jan',basse:'bas'};
 const VIEWS=['national','regions','constituencies','latest'];
+// Region boundaries: geoBoundaries / World Bank (CC BY 4.0), simplified. Janjanbureh includes Kuntaur.
+const GEO={"banjul":"M29.7,52.2L29.5,51.8L29.0,51.6L27.6,52.4L27.7,52.6L28.3,52.4L28.8,52.5L29.7,53.4L30.2,53.4L30.2,53.8L29.6,54.3L29.9,54.7L29.5,55.0L29.6,55.2L30.0,55.1L30.3,55.6L30.7,55.6L32.3,54.9L32.5,55.1L33.0,55.0L33.9,55.3L34.0,55.6L34.6,55.7L35.0,54.5L34.8,53.9L33.3,53.1L31.0,52.8L29.7,52.2Z","basse":"M301.0,64.0L300.3,63.5L300.4,66.4L297.9,71.9L299.8,73.3L303.9,75.3L308.7,75.6L314.0,80.3L317.3,82.5L327.0,83.8L333.1,82.4L335.3,83.2L336.6,84.4L341.9,85.9L344.8,85.6L348.3,84.1L351.6,83.5L351.6,80.9L353.3,77.1L356.6,77.1L359.9,76.1L364.7,75.6L371.7,74.0L376.1,72.3L384.5,72.3L388.1,71.4L391.1,69.4L395.2,63.5L396.0,57.3L395.6,55.4L393.1,55.5L392.5,54.5L391.5,54.9L390.9,53.1L391.3,51.8L393.0,51.2L392.9,50.6L390.7,49.2L390.8,48.0L390.3,47.5L387.8,46.5L383.5,48.2L383.0,48.8L383.5,51.1L385.9,54.4L385.3,55.8L384.2,56.3L383.5,60.4L380.9,60.2L379.1,58.7L377.4,54.1L375.1,51.3L368.6,54.7L369.1,59.9L363.8,63.1L362.2,61.2L362.2,57.1L361.4,54.8L360.4,54.3L359.1,54.1L357.4,55.2L354.5,59.0L354.3,61.2L355.3,63.9L354.9,64.8L353.7,64.6L351.9,63.0L349.6,63.7L349.3,62.4L350.6,59.6L350.0,58.6L348.4,58.1L347.7,62.3L346.6,63.1L344.8,63.2L344.3,65.0L344.6,67.5L343.9,68.3L342.2,68.8L342.0,72.0L341.2,72.8L339.6,70.1L337.2,69.8L335.9,67.4L332.4,65.7L331.6,65.9L329.7,70.8L323.7,71.6L322.2,71.2L320.3,69.9L318.7,65.2L316.2,65.4L314.4,64.7L313.6,64.1L313.3,62.0L311.3,60.4L310.0,60.3L306.7,63.4L305.4,60.4L303.3,58.7L304.1,63.4L301.0,64.0ZM382.9,41.0L380.6,39.6L370.7,37.5L368.4,38.3L367.4,39.8L364.6,40.7L354.7,41.7L350.8,44.6L344.8,44.9L341.1,47.1L339.5,48.9L337.2,53.0L331.4,53.2L326.4,54.5L317.5,49.7L313.8,48.5L310.6,44.4L309.0,46.8L306.3,48.6L307.3,50.8L307.0,51.7L304.0,52.4L303.2,53.5L302.7,53.4L303.4,58.3L305.7,60.5L306.5,63.1L309.5,60.3L310.4,60.0L312.1,60.6L313.3,61.7L313.7,63.6L314.7,64.7L316.4,65.3L318.9,65.1L320.5,70.1L323.5,71.4L329.3,70.7L331.5,65.8L332.2,65.5L335.7,67.1L337.3,69.7L339.7,70.0L340.9,72.5L341.8,72.1L341.7,69.4L342.1,68.7L344.4,67.6L344.1,65.3L344.7,63.0L347.2,62.6L347.9,58.8L348.7,57.9L350.7,59.2L349.5,62.5L349.7,63.6L351.7,62.8L353.9,64.6L354.8,64.7L355.1,64.0L354.2,61.4L354.3,59.0L357.5,54.8L359.4,53.9L361.7,55.0L362.4,57.1L362.2,60.8L363.8,62.9L365.0,62.6L369.2,59.4L368.3,55.2L368.8,54.2L375.1,51.2L376.0,51.5L377.4,53.6L379.4,58.8L381.6,60.3L383.4,60.2L384.0,56.5L385.2,55.6L385.7,54.3L383.2,51.1L382.9,48.8L383.7,47.9L387.1,46.4L382.9,41.0Z","brikama":"M25.6,61.3L25.4,62.1L23.4,63.5L22.6,60.9L19.5,58.9L19.4,58.0L17.6,57.7L17.2,55.9L15.0,55.6L13.3,59.0L11.2,61.6L9.6,62.8L6.0,64.2L5.1,68.1L3.6,68.8L3.3,69.6L4.7,72.3L4.3,78.0L6.3,79.3L7.0,81.5L7.3,89.9L6.4,93.6L8.1,94.7L8.6,97.1L9.5,98.3L8.8,104.4L11.4,105.5L13.1,109.0L13.4,108.6L12.4,105.5L12.8,105.0L14.0,105.0L14.5,103.9L13.9,102.8L14.9,101.9L13.5,101.1L13.5,99.9L14.2,99.6L14.8,100.6L16.1,100.1L14.9,99.3L14.9,98.5L15.5,99.0L16.6,98.7L16.9,97.1L17.8,97.3L18.6,96.1L17.3,95.1L17.0,94.1L18.0,94.4L18.0,93.1L19.3,93.5L19.5,92.6L20.1,92.3L20.6,92.8L20.9,92.3L23.0,92.4L23.9,93.0L26.4,92.5L134.9,92.7L134.8,82.6L133.8,82.5L134.1,80.3L131.8,80.0L131.0,81.1L129.3,80.2L128.5,80.8L128.2,78.7L126.2,79.0L126.5,78.2L125.3,77.3L124.7,77.9L124.9,78.6L123.6,79.4L122.7,79.1L122.0,80.5L120.3,80.6L120.0,79.4L120.3,78.8L119.2,77.7L118.5,78.7L116.5,78.6L115.2,76.7L115.4,75.7L114.8,75.5L113.5,76.3L112.3,74.9L110.2,75.0L109.1,76.5L108.3,75.3L107.6,75.2L105.1,78.0L102.4,78.2L101.3,79.6L100.3,79.4L99.9,77.7L98.2,77.5L97.4,78.2L97.3,79.2L97.5,80.0L99.2,80.9L97.1,81.7L92.7,77.7L94.5,77.2L94.7,76.1L93.4,75.4L91.0,75.3L87.0,78.9L84.1,80.1L82.6,81.5L82.0,80.7L81.9,78.9L82.8,74.5L80.4,71.3L72.4,74.0L68.8,76.0L65.8,75.7L64.7,76.9L63.3,77.5L62.1,79.4L60.5,78.8L60.1,77.6L59.4,77.3L55.2,78.4L50.8,78.7L49.5,77.5L46.5,76.6L40.4,76.1L36.8,74.9L33.9,70.3L34.9,67.1L33.0,63.3L29.5,64.1L28.9,63.8L29.1,63.4L28.3,63.2L28.3,61.2L26.9,61.5L26.4,60.8L25.6,61.3Z","janjanbureh":"M301.0,64.0L304.1,63.4L302.2,52.2L299.0,51.9L296.7,50.3L294.6,50.1L293.3,49.0L295.0,43.3L294.6,40.6L293.8,40.0L292.4,39.4L290.0,39.8L287.7,42.1L287.4,43.7L288.6,49.8L288.4,52.9L286.7,56.4L284.2,56.9L280.7,50.6L277.4,46.8L276.1,43.2L273.4,43.6L269.3,42.0L266.0,42.1L263.7,40.2L262.3,39.7L259.0,39.8L257.1,41.6L251.1,37.8L247.1,37.7L244.6,38.3L243.1,37.6L241.1,32.9L241.8,32.9L244.7,29.7L248.1,28.8L249.4,27.6L252.4,26.1L252.8,22.7L250.8,21.4L244.3,20.1L238.4,21.9L232.3,18.1L229.8,18.6L222.6,22.3L211.2,29.4L206.2,28.7L202.3,26.5L199.1,22.7L196.4,23.1L194.5,24.3L192.7,26.6L191.2,31.9L191.3,36.5L190.7,36.7L190.7,38.0L192.2,43.9L195.0,46.1L197.8,46.1L200.0,47.5L201.1,45.5L203.2,45.3L204.5,43.7L205.6,44.3L204.9,45.3L205.7,45.8L207.5,44.1L207.1,43.2L208.0,42.6L208.2,41.8L209.2,42.3L210.1,41.9L210.2,43.2L211.0,43.4L212.4,42.2L212.5,41.4L211.5,41.0L212.2,40.3L215.3,40.6L215.9,41.3L216.8,41.2L217.1,41.9L220.5,40.2L223.8,36.7L229.0,36.8L229.4,40.5L230.3,42.6L237.2,49.0L239.4,50.1L243.8,51.0L246.9,53.4L249.7,54.5L252.9,54.9L257.9,54.4L263.6,56.6L269.0,56.7L270.7,60.1L273.4,63.2L273.3,64.7L275.4,64.8L278.5,67.9L282.7,69.1L286.7,68.9L292.1,67.3L293.4,66.3L297.9,71.9L300.4,66.5L300.3,63.5L301.0,64.0ZM190.5,30.8L192.6,25.5L193.7,24.2L196.6,22.4L199.7,22.4L202.8,25.5L207.2,28.6L211.3,28.9L212.8,27.7L213.3,28.1L217.8,25.6L218.1,24.4L221.5,22.2L229.7,18.3L232.3,17.9L238.6,21.0L244.5,19.3L247.5,19.7L252.9,21.7L253.5,23.5L252.1,27.2L249.4,29.1L244.6,30.4L242.4,32.3L242.5,35.6L243.9,37.5L250.6,37.4L256.8,40.8L259.4,39.2L261.7,39.0L263.6,39.7L265.7,41.9L269.5,41.8L272.5,43.3L276.2,43.1L277.5,45.3L277.6,46.7L280.9,50.3L283.6,55.9L284.6,56.8L286.8,55.5L288.2,52.3L287.2,42.6L289.4,39.8L292.3,39.2L294.7,40.5L295.5,43.3L293.6,47.7L293.9,49.4L296.8,50.1L299.0,51.7L302.1,51.9L303.0,53.6L304.0,52.3L306.9,51.7L307.2,50.7L306.2,48.6L308.9,46.7L310.8,44.3L308.1,42.4L304.9,34.0L301.4,29.8L298.8,28.1L296.8,27.5L292.2,27.3L285.8,28.1L275.6,32.5L270.1,29.7L265.4,25.8L264.4,20.6L264.8,16.9L264.3,15.3L263.1,13.9L253.6,9.0L248.7,8.6L243.9,9.8L237.8,7.1L230.0,4.9L220.9,8.8L212.9,13.0L210.7,14.7L208.1,14.7L206.7,12.6L204.6,11.0L200.7,9.3L194.8,9.5L190.5,10.7L187.8,12.5L185.3,15.0L180.5,23.8L178.9,29.4L184.8,29.0L185.3,29.6L186.3,28.5L187.1,28.9L187.1,30.6L190.5,30.8Z","kanifing":"M26.6,60.9L26.2,60.4L25.8,60.4L25.6,60.0L25.2,59.9L25.2,59.7L24.8,59.5L24.5,59.6L24.3,59.3L24.0,59.2L24.1,58.8L24.6,58.7L24.7,58.4L24.3,58.3L24.3,58.1L23.9,58.2L23.9,58.0L24.2,57.9L24.1,57.6L23.7,57.6L23.7,57.2L24.0,56.0L23.7,55.4L23.2,55.2L24.1,54.7L24.1,54.5L24.5,54.6L24.5,54.8L24.7,54.6L24.7,54.9L24.8,55.1L25.1,54.7L25.3,54.9L25.5,54.8L25.9,54.3L26.8,54.2L27.0,53.9L27.4,52.2L25.7,51.5L23.5,51.5L23.2,51.3L22.4,49.5L21.9,50.1L21.2,50.5L20.7,50.5L19.0,51.3L18.1,52.4L17.1,53.2L17.2,53.3L16.3,53.6L15.2,54.9L15.0,55.6L15.7,55.9L17.2,55.9L17.6,56.7L17.4,57.0L17.6,57.7L18.4,57.9L18.5,57.6L19.4,58.0L19.5,58.9L20.2,59.0L20.3,59.4L21.7,60.3L21.9,60.2L22.3,60.8L22.6,60.9L22.7,61.9L23.4,63.5L25.4,62.1L25.3,61.5L25.7,61.2L25.9,61.2L25.9,61.0L26.2,61.0L26.4,60.8L26.6,60.9Z","kerewan":"M91.8,34.4L89.8,34.4L89.2,35.6L38.2,35.6L37.9,36.4L40.4,40.8L40.6,43.9L39.9,46.9L38.5,49.4L37.7,49.8L38.4,50.7L40.3,51.0L40.4,51.9L42.9,52.2L44.0,52.9L46.7,56.2L46.1,56.5L47.1,58.3L46.4,62.6L43.2,66.5L50.0,67.5L55.7,71.0L65.5,68.5L67.5,68.8L68.8,69.8L72.3,67.1L77.2,64.3L85.6,56.2L90.1,54.2L92.1,52.2L91.3,48.7L93.5,47.8L95.6,48.1L96.8,46.9L97.6,45.0L97.0,44.3L95.5,44.6L95.1,43.9L96.2,42.4L95.8,39.1L96.7,38.5L97.5,39.5L98.0,38.7L97.1,36.2L97.6,35.6L93.0,35.6L91.8,34.4ZM190.5,30.8L187.1,30.6L187.1,28.9L186.3,28.5L185.3,29.6L184.8,29.0L178.9,29.4L177.9,36.0L97.9,35.7L97.2,36.3L98.2,38.7L97.7,39.7L96.7,38.7L96.1,39.0L96.4,42.5L95.3,44.1L95.9,44.5L97.5,43.9L98.0,45.4L95.8,48.4L92.7,48.2L91.5,48.9L92.5,51.2L92.0,52.9L92.4,54.1L98.3,55.9L115.0,54.9L117.7,54.4L121.4,55.0L125.6,53.0L128.9,52.4L136.5,54.0L143.4,52.5L147.2,49.3L151.5,47.6L155.8,48.4L159.9,51.8L161.6,48.4L163.9,45.9L166.0,44.9L168.2,44.9L170.5,45.4L174.0,48.9L175.3,49.1L179.2,47.7L181.3,48.1L185.4,53.1L188.1,54.6L193.8,56.3L198.6,53.9L199.4,48.5L198.3,47.2L193.3,45.9L190.5,42.1L189.9,39.5L190.5,30.8Z","mansakonko":"M134.8,82.6L134.6,69.1L135.9,68.4L143.2,68.1L149.7,66.1L155.3,68.6L162.1,68.2L166.0,66.5L170.0,63.9L171.9,62.0L176.3,62.7L176.8,63.6L178.7,63.8L185.2,67.0L191.4,68.7L195.4,68.5L202.5,66.2L206.8,63.4L209.1,60.7L210.6,58.0L212.0,51.8L211.6,44.5L217.1,41.9L216.8,41.2L215.9,41.3L215.3,40.6L212.2,40.3L211.5,41.0L212.5,41.4L212.4,42.2L211.0,43.4L210.2,43.2L210.1,41.9L209.2,42.3L208.2,41.8L208.0,42.6L207.1,43.2L207.5,44.1L205.7,45.8L204.9,45.3L205.6,44.3L204.5,43.7L203.2,45.3L201.1,45.5L200.4,46.3L200.6,46.8L199.7,47.4L200.0,49.8L199.1,54.1L198.0,55.1L193.5,56.8L188.7,55.6L185.9,54.2L183.1,51.9L180.4,48.7L178.7,48.5L176.4,49.6L174.5,49.8L169.4,46.4L166.8,46.1L164.6,46.4L163.8,47.9L162.8,52.8L162.0,53.9L160.1,55.0L157.2,54.4L152.3,49.7L147.9,53.7L133.7,56.3L130.3,55.5L129.2,54.9L126.9,54.8L126.3,55.9L125.1,56.3L124.5,57.2L122.8,57.0L120.8,58.0L117.2,58.0L116.9,57.6L113.9,58.4L105.6,58.5L103.1,59.8L99.6,60.3L92.7,58.4L90.1,56.8L86.8,61.3L82.1,65.3L80.0,70.3L82.8,74.5L81.9,78.9L82.0,80.7L82.6,81.5L84.1,80.1L87.0,78.9L91.0,75.3L93.4,75.4L94.7,76.1L94.5,77.2L92.7,77.7L97.1,81.7L99.2,80.9L97.5,80.0L97.3,79.2L97.4,78.2L98.2,77.5L99.9,77.7L100.3,79.4L101.3,79.6L102.4,78.2L105.1,78.0L107.6,75.2L108.3,75.3L109.1,76.5L109.9,75.1L112.3,74.9L113.5,76.3L114.1,75.7L115.4,75.7L115.2,76.7L116.5,78.6L118.5,78.7L118.8,77.8L119.6,77.8L120.3,78.8L120.3,80.6L122.0,80.5L122.7,79.1L124.5,79.1L125.3,77.3L126.5,78.2L126.2,79.0L128.2,78.7L128.5,80.8L129.3,80.2L131.0,81.1L131.8,80.0L134.1,80.3L133.8,82.5L134.8,82.6Z"};
 const CACHE='gd2026-feed',SEEN='gd2026-seen';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -266,12 +280,13 @@ function renderNational(){
   if(!tot||!L){$('hero').innerHTML='<span class="tag">Waiting for the first results</span>';$('cands').innerHTML='';return}
   const lead=R2?(L.votes-R2.votes):0;
   const hb=col(L.colour);$('hero').style.setProperty('--hb',hb);$('hero').style.setProperty('--hf',textOn(hb));
-  $('hero').innerHTML=`<span class="tag">Leading nationally</span>
+  const allDec=total>0&&dec>=total;
+  $('hero').innerHTML=`<span class="tag">${allDec?`All ${total} constituencies declared · most votes`:'Leading nationally'}</span>
    <div class="ring" role="img" aria-label="${rep} of ${total} constituencies reporting"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="${R}"/><circle cx="50" cy="50" r="${R}" stroke-dasharray="${fd} ${CIRC}"/><circle class="p" cx="50" cy="50" r="${R}" stroke-dasharray="${fp} ${CIRC}" stroke-dashoffset="${-fd}"/></svg><div class="lbl"><b class="num">${rep}/${total}</b><span>reporting</span></div></div>
    <div class="who">${esc(L.name)} <span style="font-weight:500;opacity:.8;font-size:.75em">${esc(L.party_short||L.party)}</span></div><div class="pty"></div>
    <div class="big fig num" data-count="${L.share}">${pc(L.share)}</div>
    <div class="ahead">${R2?`${(L.share-R2.share).toFixed(1)} points (${fmt(lead)} votes) ahead of ${esc(R2.name)}`:''}</div>
-   <div class="key"><span><i class="kd"></i>${dec} declared</span><span><i class="kp"></i>${prov} provisional</span><span><i class="kn"></i>${Math.max(0,total-rep)} not yet in</span></div>`;
+   <div class="key"><span><i class="kd"></i>${dec} declared</span><span><i class="kp"></i>${prov} provisional</span><span><i class="kn"></i>${Math.max(0,total-rep)} not yet in</span></div>${allDec?'<div class="ahead" style="font-weight:600">The official national result is announced by the IEC.</div>':''}`;
   $('cands').innerHTML=C.map(c=>`<button class="cand" data-p="${esc(c.id)}">${av(c.id)}<div><span class="nm">${esc(c.name)}</span><span class="pt">${esc(c.party_short||c.party)}</span></div><div class="pc fig num">${pc(c.share)}</div><div class="meta"><div class="bar"><i data-w="${Math.min(100,+c.share||0)}" style="width:${Math.min(100,prevShare[c.id]==null?0:prevShare[c.id])}%;background:${col(c.colour)}"></i></div><span class="num">${fmt(c.votes)}${+c.constituencies_won?` · won ${+c.constituencies_won}`:''}</span></div></button>`).join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('cands').querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')));
   C.forEach(c=>prevShare[c.id]=Math.min(100,+c.share||0));
@@ -282,11 +297,11 @@ function renderRegions(){
   const R=D.regions||[],K=D.constituencies||[];
   if(!selReg||!R.some(r=>r.id===selReg))selReg=(R.find(r=>r.reporting)||R[0]||{}).id;
   $('map').innerHTML=R.map(r=>{const top=ranked(r.votes)[0];const c=top&&top[1]?cands[top[0]]:null;
-    return`<button class="tile${r.id===selReg?' on':''}" style="${AREA[r.id]?'grid-area:'+AREA[r.id]+';':''}${c?'border-top-color:'+col(c.colour):''}" data-r="${esc(r.id)}" aria-pressed="${r.id===selReg}"><span class="rn">${esc(r.name)}</span><span class="rl">${c?esc(surname(c.name))+' ahead':'No results yet'}</span><span class="rc num">${+r.reporting||0}/${+r.constituencies||0}</span></button>`}).join('');
-  const SH={kerewan:[[56,16,170,60]],banjul:[[0,94,56,27]],kanifing:[[0,123,56,31]],brikama:[[58,94,102,60]],mansakonko:[[162,94,64,60]],janjanbureh:[[228,16,98,60],[228,94,98,60]],basse:[[328,16,72,60],[328,94,72,60]]};
-  $('gmap').innerHTML=`<svg viewBox="0 0 400 170" role="group" aria-label="Schematic map of regions"><path class="riv" d="M2,85 C70,78 130,92 200,85 S330,79 398,86"/><text class="sea" x="4" y="40">Atlantic</text><text class="sea" x="4" y="52">Ocean</text>${R.map(r=>{const b=SH[r.id];if(!b)return'';const top=ranked(r.votes)[0];const c=top&&top[1]?cands[top[0]]:null;const fill=c?col(c.colour):'var(--card)';const tc=c?textOn(col(c.colour)):'var(--mute)';const f=b[0],small=f[3]<40;
-    const lbl=small?`<text x="${f[0]+f[2]/2}" y="${f[1]+f[3]/2+3.5}" text-anchor="middle" fill="${tc}" style="font-size:9px">${esc(r.name)} <tspan class="cnt2">${+r.reporting||0}/${+r.constituencies||0}</tspan></text>`:`<text x="${f[0]+f[2]/2}" y="${f[1]+f[3]/2-3}" text-anchor="middle" fill="${tc}" style="font-size:${Math.min(12.5,(f[2]-8)/(String(r.name).length*.6)).toFixed(1)}px">${esc(r.name)}</text><text class="cnt2" x="${f[0]+f[2]/2}" y="${f[1]+f[3]/2+13}" text-anchor="middle" fill="${tc}">${+r.reporting||0}/${+r.constituencies||0}</text>`;
-    return`<g class="rg${r.id===selReg?' on':''}" data-r="${esc(r.id)}" role="button" aria-label="${esc(r.name)}${c?', '+esc(c.name)+' ahead':''}">${b.map(x=>`<rect x="${x[0]}" y="${x[1]}" width="${x[2]}" height="${x[3]}" rx="6" fill="${fill}"/>`).join('')}${lbl}</g>`}).join('')}</svg>`;
+    return`<button class="tile${r.id===selReg?' on':''}" style="${c?'border-left-color:'+col(c.colour):''}" data-r="${esc(r.id)}" aria-pressed="${r.id===selReg}"><span class="rn">${esc(r.name)}</span><span class="rl">${c?esc(surname(c.name))+' ahead':'No results yet'}</span><span class="rc num">${+r.reporting||0}/${+r.constituencies||0}</span></button>`}).join('')+(()=>{const C=(D.candidates||[]).slice().sort((a,b)=>(b.votes||0)-(a.votes||0)),L=C[0],S=D.summary||{},rep=(S.declared||0)+(S.provisional||0),tot=S.total_votes||0;return`<button class="tile all" data-v="national" style="${L&&tot?'border-left-color:'+col(L.colour):''}"><span class="rn">Nationwide</span><span class="rl">${L&&tot?esc(surname(L.name))+' ahead':'No results yet'}</span><span class="rc num">${rep}/${S.constituencies||53}</span></button>`})();
+  // label position [x,y,anchor] and pointer target [x,y] (map is drawn 20 units down)
+  const LB={banjul:[66,13,'start',31,74],kanifing:[2,13,'start',23,79],kerewan:[100,34,'start',135,63],janjanbureh:[178,12,'start',212,42],brikama:[4,143,'start',40,100],mansakonko:[120,124,'start',160,84],basse:[318,122,'start',350,88]};
+  const regs=R.filter(r=>GEO[r.id]).map(r=>{const top=ranked(r.votes)[0];return{r,c:top&&top[1]?cands[top[0]]:null}});
+  $('gmap').innerHTML=`<svg viewBox="0 0 400 150" role="group" aria-label="Map of The Gambia by region"><text class="sea" x="292" y="32">SENEGAL</text><text class="sea" x="226" y="146">SENEGAL</text><g transform="translate(0,20)">${regs.map(({r,c})=>`<g class="rg${r.id===selReg?' on':''}" data-r="${esc(r.id)}" role="button" aria-label="${esc(r.name)}${c?', '+esc(c.name)+' ahead':', no results yet'}"><path d="${GEO[r.id]}" fill="${c?col(c.colour):'var(--line)'}"/></g>`).join('')}</g>${regs.map(({r,c})=>{const L=LB[r.id];if(!L)return'';return`<g class="rg lbl" data-r="${esc(r.id)}"><line class="lead" x1="${L[0]+(r.id==='banjul'?6:r.id==='kanifing'?18:20)}" y1="${L[1]>L[4]?L[1]-11:L[1]+3}" x2="${L[3]}" y2="${L[4]}"/><circle cx="${L[3]}" cy="${L[4]}" r="1.6" class="dot"/><text x="${L[0]}" y="${L[1]}"${r.id===selReg?' class="sel"':''}>${esc(r.name)} <tspan class="cnt2">${+r.reporting||0}/${+r.constituencies||0}</tspan></text></g>`}).join('')}</svg>`;
   const r=R.find(x=>x.id===selReg);if(!r){$('rdet').innerHTML='';return}
   const rt=r.total||sum(r.votes),cs=K.filter(c=>c.region===r.id);
   $('rdet').innerHTML=`<h3 style="font-size:20px">${esc(r.name)}</h3><p class="small" style="margin:2px 0 8px">${+r.reporting||0} of ${+r.constituencies||0} constituencies reporting · ${fmt(rt)} votes</p>`+
@@ -336,6 +351,8 @@ function show(v,fromHash){
   if(!fromHash){const h='#'+v;if(location.hash!==h)location.hash=v}
 }
 function route(){const h=location.hash.slice(1);
+  if(h==='map'){openMap();return}
+  closeMap();
   if(h.startsWith('c-')){openC(h.slice(2),true);return}
   if(h.startsWith('p-')){openP(h.slice(2),true);return}
   if($('dlg').open)$('dlg').close();
@@ -369,6 +386,12 @@ function openP(id,fromHash){
   if(!$('dlg').open)$('dlg').showModal();
   $('dlg').scrollTop=0;
 }
+function sizeMap(){const b=$('mapBody'),sv=b.querySelector('svg');if(!sv)return;const W=innerWidth,H=innerHeight,side=W<H;
+  const len=(side?H:W)-40,max=(side?W:H)-130;let w=len,h=w*150/400;if(h>max){h=max;w=h*400/150}
+  sv.style.width=w+'px';sv.style.height=h+'px';b.style.transform=`translate(-50%,-50%)${side?' rotate(90deg)':''}`;$('mapHint').hidden=!side}
+function openMap(){if(!D)return;$('mapBody').innerHTML=$('gmap').innerHTML;$('mapfull').hidden=false;sizeMap()}
+function closeMap(){if(!$('mapfull').hidden){$('mapfull').hidden=true;$('mapBody').innerHTML=''}}
+addEventListener('resize',()=>{if(!$('mapfull').hidden)sizeMap()});
 function showDet(){const d=$('rdet');const y=d.getBoundingClientRect().top+scrollY-(document.querySelector('header').offsetHeight+8);scrollTo({top:y,behavior:'smooth'})}
 function goReg(id){selReg=id;renderRegions();if($('dlg').open){location.replace('#regions')}else{show('regions')}setTimeout(showDet,80)}
 // drag a panel down to close it
@@ -400,14 +423,20 @@ function refresh(){busy(true);
   fetch(FEED+'?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(window.onResults).catch(e=>window.onResultsError(e.message))}
 
 // ---- events ----
-document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){show(b.dataset.v);if(!e.target.closest('nav'))scrollTo(0,0)}});
 document.addEventListener('click',e=>{
+  if(e.target.closest('#bBig')){location.hash='map';return}
+  if(e.target.closest('#bMapX')){history.back();return}
+  const mr=e.target.closest('#mapfull .rg');if(mr){const id=mr.dataset.r;history.back();setTimeout(()=>{selReg=id;renderRegions();showDet()},120);return}
+  if(e.target.closest('#mapfull'))return;
   const c=e.target.closest('[data-c]');if(c){openC(c.dataset.c);return}
   const pp=e.target.closest('[data-p]');if(pp){openP(pp.dataset.p);return}
   const g=e.target.closest('[data-goreg]');if(g){goReg(g.dataset.goreg);return}
   const t=e.target.closest('.tile,.rg');if(t){selReg=t.dataset.r;renderRegions();showDet();return}
   const f=e.target.closest('.chip');if(f){filter=f.dataset.f;renderConstituencies()}});
 $('q').addEventListener('input',renderConstituencies);
+try{if(window.Native&&Native.notifyAvailable&&Native.notifyAvailable()){$('notif').hidden=false;$('notifOn').checked=!!Native.notifyEnabled();$('notifOn').addEventListener('change',e=>Native.setNotify(e.target.checked))}}catch(e){}
+window.onNotifyState=on=>{$('notifOn').checked=!!on};
 $('bRef').onclick=refresh;
 const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
 new ResizeObserver(hh).observe(document.querySelector('header'));
